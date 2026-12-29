@@ -1,0 +1,20 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run unit and API tests (stub LLM, no model needed)
+        run: pytest -q
+      - name: Smoke-test the evaluation harness on its own metrics
+        run: pytest -q tests/test_metrics.py
