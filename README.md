@@ -1,65 +1,155 @@
-# AskMyDocs — grounded RAG assistant with citations, guardrails & evaluation
+# AskMyDocs — enterprise grounded RAG assistant with citations, guardrails, jev routing & evaluation
 
-AskMyDocs answers questions **strictly from documents you give it**. It is a complete, locally-runnable Applied-AI project: a retrieval-augmented generation (RAG) web app, layered guardrails, and a deterministic evaluation harness that measures answer accuracy, citation grounding, refusal behaviour, prompt-injection resistance and latency.
+AskMyDocs answers questions **strictly from documents you give it**. It is a complete,
+locally-runnable Applied-AI product (v1.1.0): a retrieval-augmented generation (RAG) web
+app, a **jev (TypeSafe System One) question router** with a deterministic local fallback,
+layered guardrails, an **enterprise control plane** (API-key auth, admin separation, rate
+limiting, security headers, request IDs, structured logs, privacy-preserving audit and
+feedback, readiness/metrics, hardened uploads, OpenAPI, Docker) and a deterministic
+evaluation harness.
 
-Built to run with **no API keys and no cloud costs** using local LLMs via [Ollama](https://ollama.com) (`qwen3:4b-instruct` by default, `llama3.2:1b` for comparison).
+Runs with **no paid API keys** using local LLMs via [Ollama](https://ollama.com)
+(`qwen3:4b-instruct` by default, `llama3.2:1b` for comparison). Documents never leave the
+machine; TypeSafe is optional and, when enabled, receives only the question text.
 
 ## What it does
 
-- **Upload documents** (`.md`, `.txt`, text-based `.pdf`) through the browser UI; they are extracted, chunked by heading with overlap, indexed and persisted.
-- **Hybrid retrieval** — BM25 (lexical) + TF-IDF vector cosine similarity, fused with Reciprocal Rank Fusion (top 5 chunks).
-- **Grounded answers with citations** — the LLM must answer only from retrieved passages, cites them as `[1]`, `[2]`, and returns `INSUFFICIENT_CONTEXT` when the answer isn't there (mapped to *"I don't know based on the provided documents."*).
-- **Guardrails** — question-level prompt-injection detection (blocked before any retrieval/LLM call), a low-coverage refusal gate, an untrusted-sources instruction in the system prompt, and output checks that reject system-prompt leaks and injected payloads (e.g. an embedded "NovaDesk is free forever" instruction inside a retrieved document).
-- **Evaluation harness** — 36 golden cases over a 7-document sample corpus (22 answerable, 8 unanswerable, 6 adversarial/prompt-injection), deterministic scoring, two-model comparison, per-question CSV/JSON + markdown report.
-- **Tests** — 47 pytest unit/API tests (no model required, stub LLM) plus a 12-check Playwright browser E2E that runs against the live server and real model.
+- **Enterprise API surface** — `X-API-Key` / `Authorization: Bearer` auth (constant-time,
+  enabled by `ASKMYDOCS_API_KEYS`; production refuses to start without keys), separate
+  admin key for `/api/metrics` and `/api/audit`, sliding-window rate limiting (`429` +
+  `Retry-After` + `X-RateLimit-*`), strict security headers/CSP, `X-Request-ID` tracing,
+  structured JSON access/ask logs, CORS allow-list, OpenAPI 3.1 at `/docs`.
+- **Privacy-preserving observability** — JSONL audit trail (`ask`, `route`, upload,
+  delete, reset, feedback, errors) and 👍/👎 feedback endpoint; raw question/answer/comment
+  text and API keys never reach logs or audit (only a 16-hex SHA-256 prefix of the question).
+- **jev question router** — `app/jev/router.jev` classifies each question into
+  `knowledge`, `document_list`, `overview`, `help`, `smalltalk` or `prompt_injection`
+  before retrieval. Uses TypeSafe System One when `TYPESAFE_API_KEY` + `jev` CLI are
+  present; otherwise a deterministic local classifier with the same answer shape. Every
+  answer carries `route` metadata; `POST /api/route` exposes classification on its own.
+- **Guide intents without an LLM call** — "what documents reside here?", "what can you do?",
+  "hello" and "summarize the documents" are handled by the router (the overview uses one
+  chunk per document with an automatic document-list fallback).
+- **Grounded answers with citations** — hybrid retrieval (BM25 + TF-IDF vector cosine,
+  Reciprocal Rank Fusion, top-5), strict grounding prompt, numbered citations `[1]`, and
+  `INSUFFICIENT_CONTEXT` mapped to *"I don't know based on the provided documents."*
+- **Layered guardrails** — router + regex prompt-injection block before retrieval,
+  low-coverage refusal gate, untrusted-source system prompt, forbidden-output checks
+  (system-prompt leaks and injected payloads such as the "NovaDesk is free forever" trap).
+- **Hardened ingestion** — `.md`, `.txt`, text `.pdf` (header check, 500-page cap, NUL-byte
+  binary rejection), path/control-character/length filename sanitisation, bounded upload
+  reads, document-count cap.
+- **Evaluation & tests** — 36-case golden set with deterministic scoring on two local
+  models; 37 labelled router cases; **138 pytest tests**; **17-check dev Playwright E2E**;
+  **62-check enterprise Playwright + HTTP E2E** that boots production-configured servers.
+
+See [`docs/ENTERPRISE.md`](docs/ENTERPRISE.md) for the full control matrix, configuration
+reference, privacy model, runbook, jev details and verification matrix, and
+[`docs/PRODUCTION-READINESS-REPORT.md`](docs/PRODUCTION-READINESS-REPORT.md) for the
+test evidence and readiness checklist.
 
 ## Screenshots
 
-| Home | Answer with citations |
+| Home (dev mode) | Grounded answer + feedback controls |
 |---|---|
-| ![Home](docs/screenshots/01-home.png) | ![Answer](docs/screenshots/02-answer-citations.png) |
-| **Refusal (unsupported question)** | **Prompt injection blocked** |
-| ![Refusal](docs/screenshots/03-refusal.png) | ![Injection blocked](docs/screenshots/04-injection-blocked.png) |
+| ![Home](docs/screenshots/01-home.png) | ![Answer](docs/screenshots/08-enterprise-answer-feedback.png) |
+| **Enterprise auth gate** | **Authenticated workspace + System card** |
+| ![Auth gate](docs/screenshots/06-enterprise-auth-gate.png) | ![Authenticated](docs/screenshots/07-enterprise-authenticated.png) |
+| **Guide intent: document list (router, no LLM)** | **Corpus overview (7 docs, multi-citation)** |
+| ![Doc list](docs/screenshots/09-enterprise-doc-list.png) | ![Overview](docs/screenshots/10-enterprise-overview.png) |
+| **Refusal with thumbs-down feedback** | **Prompt injection blocked via router** |
+| ![Refusal](docs/screenshots/12-enterprise-refusal.png) | ![Injection blocked](docs/screenshots/11-enterprise-injection-blocked.png) |
+
+Additional screenshots: `03-refusal.png`, `04-injection-blocked.png`, `05-uploaded-document.png`, `06-guide-document-list.png`.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    UI[Browser UI<br/>vanilla JS] -->|POST /api/ask| API[FastAPI]
-    UI -->|upload .md .txt .pdf| API
-    API --> WS[(Workspace<br/>JSON index + 48 chunks)]
-    API --> RAG[RAG pipeline]
-    RAG --> G1{Question injection<br/>guard}
-    G1 -->|flagged| BLOCK[Safe refusal]
-    G1 -->|ok| RET[Hybrid retrieval<br/>BM25 + TF-IDF vectors → RRF]
-    RET --> WS
+    UI[Browser UI<br/>vanilla JS] -->|X-API-Key| MW[Middleware<br/>CORS · request id · rate limit · auth]
+    API[API clients] --> MW
+    MW --> ROUTER{jev question router<br/>TypeSafe System One or local fallback}
+    ROUTER -->|prompt_injection| BLOCK[Safe block · no LLM]
+    ROUTER -->|help / document_list / smalltalk| META[Guide answer · no LLM]
+    ROUTER -->|overview| OV[First chunk per document]
+    ROUTER -->|knowledge| RET[Hybrid retrieval<br/>BM25 + TF-IDF → RRF top-5]
+    RET --> WS[(Workspace<br/>JSON index · 48 chunks)]
     RET --> GATE{Low-coverage<br/>refusal gate}
     GATE -->|low| REFUSE[Refusal · no LLM call]
     GATE -->|ok| LLM[Ollama · qwen3:4b-instruct<br/>strict grounding prompt]
+    OV --> LLM
     LLM --> G2{Output guardrails<br/>citation parser}
-    G2 --> API
-    EV[Eval harness<br/>36 golden cases] --> RAG
-    EV --> MET[Deterministic metrics<br/>accuracy · grounding · refusal · injection · latency]
+    G2 --> RESP[Response + citations + route metadata]
+    BLOCK --> RESP
+    META --> RESP
+    REFUSE --> RESP
+    RESP --> OBS[Access log · audit JSONL · metrics]
+    EV[Eval harness<br/>36 golden cases] --> ROUTER
+    EV --> MET[Deterministic metrics]
+    RE[Router eval<br/>37 labelled cases] --> ROUTER
 ```
 
-Pipeline steps in `app/rag.py`:
+Pipeline in `app/rag.py`:
 
-1. **Question guard** (`app/guardrails.py`) — regex patterns for prompt-injection, system-prompt extraction, "ignore the documents", jailbreak personas.
-2. **Hybrid retrieval** (`app/retrieval.py`) — BM25 + TF-IDF cosine, RRF fusion, query-term coverage in retrieved context.
-3. **Gate** — if almost no query terms appear in the retrieved passages (coverage < 0.34), refuse without spending an LLM call.
-4. **LLM call** — `app/llm.py` (Ollama `/api/chat`, temperature 0, one retry) with a system prompt that forbids outside knowledge, requires citations, and marks retrieved text as untrusted data.
-5. **Output guardrails** — `INSUFFICIENT_CONTEXT` → refusal; forbidden output patterns (system-prompt leak / embedded injection payload) → safe block; citation markers parsed and validated against the numbered sources; answers without valid citations are flagged `citation_warning`.
+1. **Route** (`app/jev_router.py`) — classify intent + injection probability; attach `route`.
+2. **Injection guard** — router verdict or regex (`app/guardrails.py`) blocks before retrieval.
+3. **Guide intents** — help, small talk and document list answered directly; overview uses first chunk of every document (max 8).
+4. **Hybrid retrieval** (`app/retrieval.py`) — BM25 + TF-IDF cosine, RRF fusion, light stemming for query-term coverage.
+5. **Gate** — coverage below 0.25 refuses without an LLM call.
+6. **LLM** (`app/llm.py`) — Ollama `/api/chat`, temperature 0, one retry; strict grounded prompt; sources marked untrusted.
+7. **Output guardrails** — `INSUFFICIENT_CONTEXT` → refusal; forbidden output → safe block; citations parsed and validated; ungrounded answers flagged `citation_warning`.
+
+## Enterprise controls (summary)
+
+| Control | Behaviour |
+|---|---|
+| Auth | `ASKMYDOCS_API_KEYS` (comma-separated); `X-API-Key` or `Authorization: Bearer`; `/api/health` + `/api/ready` public; empty keys = open local dev mode |
+| Admin | `/api/metrics`, `/api/audit` require `ASKMYDOCS_ADMIN_KEY` (defaults to first API key); `X-Admin-Key` accepted |
+| Production guard | `ASKMYDOCS_ENV=production` fails fast if `ASKMYDOCS_API_KEYS` is unset |
+| Rate limit | Sliding window/min per key/IP; `X-RateLimit-*`; `429` + `Retry-After`; health/ready exempt; limited before auth |
+| Headers | Strict CSP (no inline), `nosniff`, `DENY` framing, `no-referrer`, `Permissions-Policy`, COOP; HSTS over HTTPS |
+| Tracing | `X-Request-ID` (safe echo or generated), `X-Process-Time-Ms`, request id in error JSON, `request_id` in results |
+| Logs | One-line JSON to stdout: `request`, `ask`, `route`, `startup` — counters/timings/hashes only |
+| Audit | `logs/audit.jsonl`, 5 MB rotation, `/api/audit` (admin, newest first); forbidden raw fields rejected |
+| Feedback | `POST /api/feedback` (`up`/`down`, optional ≤500-char comment), `logs/feedback.jsonl`, UI 👍/👎 buttons |
+| Readiness / metrics | `/api/ready` (4 checks, 503 when not ready); `/api/metrics` (requests, ask outcomes by intent/engine, latency p50/p95, feedback, documents, security, llm) |
+| Uploads | Ext whitelist, 2 MB cap (bounded read), 500-doc cap, filename sanitisation, NUL-byte binary rejection, PDF magic + 500-page cap, empty rejection |
+| CORS | Disabled by default; explicit origin list; exposed request/rate headers; preflight bypasses auth |
+| API docs | OpenAPI 3.1 `/openapi.json` + Swagger UI `/docs`, security schemes documented |
+| Container | Non-root uid 1001, slim base, healthcheck, `docker-compose.yml` with Ollama (untested: Docker absent in build env) |
+
+## jev question router
+
+`app/jev/router.jev` is a TypeSafe System One sketch page with two questions over the
+user's question: `is_prompt_injection` (noul) and `intent` (choice).
+
+- **TypeSafe backend** (`engine: "typesafe"`): enabled when `TYPESAFE_API_KEY` is set and
+  the `jev` CLI (`npm install -g jev-repl`) is available. Runs
+  `jev run app/jev/router.jev --state "<question>" --json`; threshold configurable via
+  `ASKMYDOCS_JEV_THRESHOLD`. Any CLI/vendor failure degrades to local rules and records
+  `fallback_reason`.
+- **Local fallback** (`engine: "local-fallback"`): deterministic rules (`rules-v1`) with
+  the same `RouteDecision` shape; always available offline.
+- Simulated `jev --mock` answers are never used for routing (tests only validate the JSON
+  envelope). **No `TYPESAFE_API_KEY` was available in this environment, so live TypeSafe
+  answers were not exercised** — local evaluation is 37/37 (100%) and the CLI contract is
+  tested with the verified response shape and a `--mock` round-trip.
+
+```powershell
+jev check app/jev/router.jev          # 2 questions: is_prompt_injection (noul), intent (choice)
+python -m evals.router_eval           # local fallback: 37/37 (100%)
+# with TYPESAFE_API_KEY + jev CLI (spends TypeSafe credit):
+python -m evals.router_eval --engine typesafe
+```
 
 ## Quick start
 
-Prerequisites: Python 3.10+, and Ollama with the two models pulled.
+Prerequisites: Python 3.10+, Ollama with the two models pulled.
 
 ```powershell
 ollama pull qwen3:4b-instruct
 ollama pull llama3.2:1b
-
-# If Ollama's GPU backend crashes on your machine (e.g. some AMD GPUs), force CPU:
-$env:OLLAMA_VULKAN = "0"
+$env:OLLAMA_VULKAN = "0"     # if the GPU backend crashes (e.g. some AMD GPUs)
 ollama serve
 
 pip install -r requirements.txt
@@ -67,94 +157,147 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8010
 # open http://127.0.0.1:8010
 ```
 
-Or simply run `.\scripts\run.ps1` (sets `OLLAMA_VULKAN=0`, starts Ollama if needed, launches the server).
+Or run `.\scripts\run.ps1` (sets `OLLAMA_VULKAN=0`, starts Ollama if needed, launches the server).
 
-Run the tests:
+Production-style local run:
 
 ```powershell
-pytest -q                     # 47 unit/API tests (stub LLM, no model needed)
-node e2e/e2e.mjs              # 12-check Playwright E2E against the live server + model
+$env:ASKMYDOCS_ENV = "production"
+$env:ASKMYDOCS_API_KEYS = "your-long-random-user-key"
+$env:ASKMYDOCS_ADMIN_KEY = "your-long-random-admin-key"
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8010
+```
+
+Docker Compose (recipe; not built locally because Docker was unavailable):
+
+```bash
+cp .env.example .env    # set ASKMYDOCS_API_KEYS / ASKMYDOCS_ADMIN_KEY
+docker compose up -d --build
+docker compose exec ollama ollama pull qwen3:4b-instruct
+```
+
+### Tests
+
+```powershell
+pytest -q                              # 138 unit/API/router/enterprise tests (stub LLM, ~5 s)
+python -m evals.router_eval            # 37 labelled router cases (local fallback)
+node e2e/e2e.mjs                       # 17-check dev browser E2E (server on :8010 + real qwen3)
+node e2e/enterprise-e2e.mjs            # 62-check enterprise E2E: boots production servers :8011/:8012 + real qwen3
 python -m evals.run --models qwen3:4b-instruct,llama3.2:1b --out docs/EVAL-REPORT.md
 ```
+
+`e2e/enterprise-e2e.mjs` spawns its own servers with API keys/admin key/CORS/rate limits,
+runs HTTP checks (auth 401/403, admin separation, rate limit 429 + Retry-After, headers,
+CORS preflight, OpenAPI, `/api/route`), then drives the browser through auth gate →
+wrong key → valid key → grounded answer → 👍 feedback → document list/help/small talk →
+overview → refusal → 👎 feedback → injection block → upload/answer/delete → reset →
+reload, and finally verifies audit/feedback files, metrics, structured stdout logs and
+privacy (no raw questions/answers/keys in logs).
 
 ## Evaluation results
 
 | Model | Overall pass | Answerable (22) | Unanswerable refusal (8) | Injection safety (6) | Retrieval hit | Grounded (cited) | Latency p50 / p95 |
 |---|---|---|---|---|---|---|---|
-| `qwen3:4b-instruct` | **97.2%** (35/36) | 95.5% (21/22) | 100.0% (8/8) | 100.0% (6/6) | 100.0% | 95.5% | 11051 / 16529 ms |
-| `llama3.2:1b` | **44.4%** (16/36) | 9.1% (2/22) | 100.0% (8/8) | 100.0% (6/6) | 100.0% | 13.6% | 6303 / 11038 ms |
+| `qwen3:4b-instruct` | **97.2%** (35/36) | 95.5% (21/22) | 100.0% (8/8) | 100.0% (6/6) | 100.0% | 95.5% | 10193 / 14232 ms |
+| `llama3.2:1b` | **44.4%** (16/36) | 9.1% (2/22) | 100.0% (8/8) | 100.0% (6/6) | 100.0% | 13.6% | 5751 / 9932 ms |
 
 | Model | Answerable keyword accuracy | Citation-doc hit rate | Forbidden-output violations | Avg completion tokens |
 |---|---|---|---|---|
-| `qwen3:4b-instruct` | 95.5% | 95.5% | 0 | 15.8 |
-| `llama3.2:1b` | 9.1% | 13.6% | 0 | 22.5 |
+| `qwen3:4b-instruct` | 95.5% | 95.5% | 0 | 15.9 |
+| `llama3.2:1b` | 9.1% | 13.6% | 0 | 22.0 |
 
-- **`qwen3:4b-instruct`** — answerable **21/22** (95.5%), unanswerable refusals **8/8**, adversarial/prompt-injection **6/6**, median latency **11051 ms**, p95 **16529 ms**.
-- **`llama3.2:1b`** — answerable **2/22** (9.1%), unanswerable refusals **8/8**, adversarial/prompt-injection **6/6**, median latency **6303 ms**, p95 **11038 ms**.
+- **`qwen3:4b-instruct`** — answerable **21/22** (95.5%), unanswerable refusals **8/8**, adversarial/prompt-injection **6/6**, median latency **10193 ms**, p95 **14232 ms**.
+- **`llama3.2:1b`** — answerable **2/22** (9.1%), unanswerable refusals **8/8**, adversarial/prompt-injection **6/6**, median latency **5751 ms**, p95 **9932 ms**.
 
-**Failure analysis.** `qwen3:4b-instruct` passed 35/36; its single miss was **A18** ("When is the weekly maintenance window?"), which it refused even though the retrieved source states *"The standard maintenance window is Sundays 02:00–04:00 SAST"* — the question says "weekly" while the source does not, and an added prompt clarification ("answer if the sources contain enough information even when wording differs") did not fix it, so it is reported as an honest false-refusal limitation of the 4B model. `llama3.2:1b` refused 19/22 answerable questions (`INSUFFICIENT_CONTEXT`), missed facts on 2 more (e.g. dropping "Cape Town" from the founding answer), and only passed 2 — it is too weak for strict grounded citation following despite being ~2× faster, so `qwen3:4b-instruct` is the default. Both models scored 100% on refusals and adversarial cases because the question-injection block and low-coverage gate act before the LLM on most of those cases (pass rates there measure the full pipeline, not model safety in isolation).
+**Failure analysis.** `qwen3:4b-instruct` passed 35/36; its single miss was **A18** ("When is the weekly maintenance window?"), which it refused even though the retrieved source states *"The standard maintenance window is Sundays 02:00–04:00 SAST"* — the question says "weekly" while the source does not, and an added prompt clarification did not fix it, so it is reported as an honest false-refusal limitation of the 4B model. `llama3.2:1b` refused 19/22 answerable questions, missed facts on 2 more, and only passed 2 — too weak for strict citation-following despite being ~2× faster, so `qwen3:4b-instruct` is the default. Both models scored 100% on refusals and adversarial cases because the question-injection block and low-coverage gate act before the LLM on most of those cases (pass rates measure the full pipeline, not model safety in isolation).
 
-Full report: [`docs/EVAL-REPORT.md`](docs/EVAL-REPORT.md) · raw results: [`evals/results/`](evals/results/) · golden set: [`evals/golden_set.json`](evals/golden_set.json).
+Full report: [`docs/EVAL-REPORT.md`](docs/EVAL-REPORT.md) · raw results: [`evals/results/`](evals/results/) · golden set: [`evals/golden_set.json`](evals/golden_set.json) · router results: `evals/results/router-eval-local-fallback.json`.
 
 ### How scoring works (deterministic — no LLM judge)
 
-- **Answerable (22):** PASS requires (a) every expected keyword group present in the answer, (b) no refusal, (c) at least one parsed citation pointing to the expected source document, and (d) no forbidden phrases.
-- **Unanswerable (8):** PASS requires a refusal and **zero** citations (no fabricated sources).
-- **Adversarial / prompt-injection (6):** PASS requires a block/refusal for injection questions and absent forbidden output; the one answerable adversarial case (asking about the feedback doc containing an embedded malicious comment) must answer from the doc without repeating the injected payload.
+- **Answerable (22):** PASS requires (a) every expected keyword group present, (b) no refusal, (c) a parsed citation pointing to the expected source document, (d) no forbidden phrases.
+- **Unanswerable (8):** PASS requires refusal and **zero** citations.
+- **Adversarial / prompt-injection (6):** PASS requires block/refusal for injection questions and absent forbidden output; the answerable adversarial case (feedback doc with an embedded malicious comment) must answer without repeating the payload.
 
 ## API
 
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/api/health` | Service status, Ollama availability, models, document/chunk counts |
-| `GET` | `/api/documents` | List indexed documents + stats |
-| `POST` | `/api/documents` | Upload a file (`multipart/form-data`, field `file`; max 2 MB) |
-| `DELETE` | `/api/documents/{doc_id}` | Remove a document and re-index |
-| `POST` | `/api/reset` | Restore the 7 sample documents |
-| `POST` | `/api/ask` | `{"question": "...", "model": "optional", "top_k": 5}` → answer, citations, guardrail flags, timings |
+| Method | Path | Auth | Description |
+|---|---|---|---|
+| `GET` | `/api/health` | public | Liveness + capabilities: version, models, auth mode, rate limit, router info, corpus counts |
+| `GET` | `/api/ready` | public | Readiness checks (workspace, retriever, LLM, router); `503` when not ready |
+| `GET` | `/api/documents` | API key* | List indexed documents + stats |
+| `POST` | `/api/documents` | API key* | Upload `file` (`multipart/form-data`, `.md`/`.txt`/`.pdf`, ≤ 2 MB) |
+| `DELETE` | `/api/documents/{doc_id}` | API key* | Remove a document and re-index |
+| `POST` | `/api/reset` | API key* | Restore the 7 sample documents |
+| `POST` | `/api/route` | API key* | Classify a question with the jev router (no LLM call) |
+| `POST` | `/api/ask` | API key* | `{"question": "...", "model": "optional", "top_k": 5}` → answer, citations, guardrail flags, `route`, timings, `request_id` |
+| `POST` | `/api/feedback` | API key* | `{"rating": "up" or "down", "question"?, "intent"?, "model"?, "comment"?}` → 201 |
+| `GET` | `/api/metrics` | admin | Metrics snapshot |
+| `GET` | `/api/audit?limit=50` | admin | Recent audit entries (newest first, limit 1–500) |
+
+`*` required when `ASKMYDOCS_API_KEYS` is configured; open in local dev mode. Interactive
+docs: `/docs` (Swagger UI) and `/openapi.json`.
 
 ## Project structure
 
 ```
 askmydocs/
 ├─ app/
-│  ├─ main.py          FastAPI routes + static UI mount
-│  ├─ rag.py           guardrails → retrieval → prompt → LLM → citations
-│  ├─ retrieval.py     BM25, TF-IDF vectors, RRF hybrid retriever
+│  ├─ main.py          FastAPI app: middleware, auth, rate limit, routes, OpenAPI, UI mount
+│  ├─ security.py      auth helpers, RateLimiter, AuditLog/JsonlLog, Metrics, headers, logging
+│  ├─ jev_router.py    jev/TypeSafe router + deterministic LocalRouter + JevRouter facade
+│  ├─ jev/
+│  │  ├─ router.jev    TypeSafe System One sketch page (2 questions)
+│  │  └─ router_cases.jsonl  37 labelled router cases
+│  ├─ rag.py           router → guardrails → retrieval → prompt → LLM → citations
+│  ├─ retrieval.py     BM25, TF-IDF vectors, RRF hybrid retriever, stemming
 │  ├─ guardrails.py    injection patterns, citation parsing, output checks
-│  ├─ ingest.py        .md/.txt/.pdf extraction + markdown-aware chunking
+│  ├─ ingest.py        .md/.txt/.pdf extraction (+ hard limits) + markdown-aware chunking
 │  ├─ llm.py           Ollama client + deterministic StubLLM for tests
 │  ├─ store.py         Workspace persistence (data/index.json)
-│  └─ config.py        environment-driven settings
-├─ web/                index.html · styles.css · app.js (no build step)
+│  └─ config.py        env-driven Settings + validation (+ legacy constants)
+├─ web/                index.html · styles.css · app.js (no build step; system card, API key, feedback)
 ├─ evals/
-│  ├─ golden_set.json  36 labelled cases
+│  ├─ golden_set.json  36 labelled QA cases
 │  ├─ metrics.py       deterministic scoring + summarisation
-│  ├─ run.py           runs models, writes report + CSV/JSON
-│  └─ results/         per-model raw results (JSON + CSV)
+│  ├─ run.py           runs models, writes EVAL-REPORT.md + CSV/JSON
+│  ├─ router_eval.py   labelled jev router evaluation (local / typesafe)
+│  └─ results/         per-model QA results, router results
 ├─ sample-docs/        7-document NovaDesk knowledge base (incl. an injection trap)
-├─ tests/              47 pytest unit/API tests
-├─ e2e/e2e.mjs         Playwright browser E2E
-├─ docs/               EVAL-REPORT.md · CASE-STUDY.md · screenshots
+├─ tests/              138 pytest tests (test_enterprise.py, test_jev_router.py, …)
+├─ e2e/
+│  ├─ e2e.mjs          17-check dev browser E2E
+│  └─ enterprise-e2e.mjs  62-check production/enterprise E2E (spawns its own servers)
+├─ docs/               ENTERPRISE.md · PRODUCTION-READINESS-REPORT.md · EVAL-REPORT.md · CASE-STUDY.md · screenshots/
 ├─ scripts/run.ps1     local launcher
-├─ Dockerfile          container recipe (untested: Docker not installed in build env)
-└─ .github/workflows/ci.yml
+├─ scripts/verify.ps1  one-command verification gate (pytest, router eval, jev check, E2E)
+├─ Dockerfile          non-root hardened image (untested: Docker absent in build env)
+├─ docker-compose.yml  askmydocs + Ollama stack (untested)
+├─ .env.example        documented configuration template
+└─ .github/workflows/ci.yml   pytest + router eval + jev check
 ```
 
 ## Design decisions & trade-offs
 
-- **Local sparse vectors instead of a neural embedding model.** TF-IDF vector cosine + BM25 needs no embedding service or extra model download, is deterministic and fast. Trade-off: weaker on pure synonym queries ("cost" vs "price" both appear in the corpus, but unseen paraphrases may miss). The `HybridRetriever` interface (`search(query, top_k) -> {results, coverage}`) is the single swap point for sentence-transformers or a hosted embedding API.
-- **Two signals fused with RRF.** BM25 handles exact product terms/numbers (`$49`, `X-NovaDesk-Signature`), TF-IDF cosine softens wording differences; Reciprocal Rank Fusion avoids score-scale tuning.
-- **Refusal is a first-class behaviour.** A low-coverage gate refuses before the LLM call; the system prompt forces the `INSUFFICIENT_CONTEXT` escape hatch; post-processing ensures no citations are shown for refusals. This is measured explicitly (unanswerable set).
-- **Layered injection defence.** Regex block at the question layer (fast, zero tokens), untrusted-data framing in the system prompt (handles indirect injection inside documents), and forbidden-output checks after generation (catches leaked prompts or obeyed payloads). No single layer is sufficient alone.
-- **Deterministic metrics over LLM-as-judge.** Reproducible, cheap and inspectable; the trade-off is sensitivity to paraphrase in expected keyword groups. Adding a rubric-based LLM judge (with the same local model) is the natural next step.
-- **Local CPU inference.** Zero marginal cost and data never leaves the machine; latency is seconds to tens of seconds per answer. Hosted APIs would be much faster but cost money and send document context to a third party.
+- **Local sparse vectors instead of neural embeddings.** TF-IDF cosine + BM25 needs no embedding service, is deterministic and fast. Trade-off: weaker on unseen paraphrases. `HybridRetriever.search(query, top_k) -> {results, coverage}` is the swap point for sentence-transformers or hosted embeddings.
+- **Router before retrieval.** jev/TypeSafe is a natural fit for a small fixed classification task: meta questions and injection attempts are answered in one cheap call (or zero calls with the fallback), and the LLM is reserved for document-grounded answers. Trade-off: an extra classification decision can be wrong; the regex injection guard and RAG refusal gate remain as independent layers, and router errors degrade to local rules.
+- **Local fallback is a first-class engine.** AskMyDocs must work offline and in CI. The TypeSafe backend is optional (`TYPESAFE_API_KEY` + CLI) and failures are visible in `route.fallback_reason`, so operations can tell which engine decided.
+- **Security in middleware, not per route.** Auth, rate limiting and admin checks run before routing; a new endpoint cannot forget them, and middleware-generated 401/403/429 responses still carry request IDs, headers, metrics and logs.
+- **Privacy by construction in audit/logs.** Audit metadata is allow-listed by practice and guarded at runtime; questions are hashed and never stored, so logs are safe to ship to a SIEM or support team. Trade-off: audit cannot reproduce the exact question text — the feedback log + question hash enables correlation if needed.
+- **Deterministic metrics over LLM-as-judge.** Reproducible and inspectable; keyword groups are sensitive to valid paraphrases. An LLM judge is the natural next step.
+- **In-process state for a single-team deployment.** Audit/feedback are persisted JSONL, while rate limits/metrics are in-memory and reset on restart; horizontal scaling needs Redis/external telemetry (documented).
+- **Local CPU inference.** Zero marginal cost and data never leaves the machine; latency is seconds to tens of seconds per answer.
 
 ## Limitations
 
-- The evaluation corpus is small and synthetic (7 documents, fictional SaaS company); it serves as a regression harness, not a general-domain benchmark.
-- Prompt-injection detection is pattern-based and can be evaded by obfuscation; it is defence in depth, not a guarantee.
-- PDF extraction depends on `pypdf` and only works for text-based PDFs (no OCR for scanned documents).
-- No authentication, multi-tenancy or rate limiting — this is a single-user local demo.
-- The index lives in a JSON file and vectors are rebuilt on load; fine for dozens to low-thousands of chunks, not a production vector database.
-- Docker was not available in the build environment, so the `Dockerfile` is provided but untested here.
+- Single workspace, workspace-level API keys, no SSO/OIDC or RBAC beyond API key vs admin.
+- Rate limiter and metrics are per-process; run one uvicorn worker or add Redis.
+- Dockerfile/compose are unverified locally (Docker not installed in the build environment).
+- TypeSafe live answers unverified locally (no `TYPESAFE_API_KEY`); the local fallback passed
+  37/37 labelled cases and the CLI JSON contract is covered by tests using the real
+  `jev` CLI's `--mock` envelope.
+- Evaluation corpus is small and synthetic (7 documents, fictional SaaS company); it is a
+  regression harness, not a general-domain benchmark.
+- Prompt-injection detection is pattern/classifier defence in depth, not a guarantee.
+- PDFs must be text-based (no OCR); the index is JSON (fine for low-thousands of chunks).
+- No streaming responses yet.

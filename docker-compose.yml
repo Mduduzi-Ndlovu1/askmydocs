@@ -1,0 +1,66 @@
+# AskMyDocs + Ollama — production-style local stack.
+#
+# NOTE: Docker was not available in the build environment, so this compose file has not
+# been run locally. See docs/ENTERPRISE.md for the deployment and verification guide.
+#
+# Usage:
+#   cp .env.example .env        # then set ASKMYDOCS_API_KEYS (and optionally ASKMYDOCS_ADMIN_KEY)
+#   docker compose up -d --build
+#   docker compose exec ollama ollama pull qwen3:4b-instruct   # one-time model download
+#   open http://127.0.0.1:8010
+#
+# The container ships the deterministic local jev fallback router. To route through
+# TypeSafe System One from inside the container, build an image that also has Node.js
+# and `npm install -g jev-repl`, and set TYPESAFE_API_KEY (the `jev` CLI calls TypeSafe).
+services:
+  askmydocs:
+    build: .
+    image: askmydocs:1.1.0
+    ports:
+      - "8010:8010"
+    environment:
+      ASKMYDOCS_ENV: production
+      ASKMYDOCS_API_KEYS: ${ASKMYDOCS_API_KEYS:?Set ASKMYDOCS_API_KEYS in .env before starting}
+      ASKMYDOCS_ADMIN_KEY: ${ASKMYDOCS_ADMIN_KEY:-}
+      ASKMYDOCS_RATE_LIMIT_PER_MINUTE: ${ASKMYDOCS_RATE_LIMIT_PER_MINUTE:-120}
+      ASKMYDOCS_CORS_ORIGINS: ${ASKMYDOCS_CORS_ORIGINS:-}
+      ASKMYDOCS_MAX_UPLOAD_BYTES: ${ASKMYDOCS_MAX_UPLOAD_BYTES:-2097152}
+      ASKMYDOCS_MAX_DOCUMENTS: ${ASKMYDOCS_MAX_DOCUMENTS:-500}
+      ASKMYDOCS_MODEL: ${ASKMYDOCS_MODEL:-qwen3:4b-instruct}
+      ASKMYDOCS_LLM_TIMEOUT: ${ASKMYDOCS_LLM_TIMEOUT:-150}
+      ASKMYDOCS_JEV_ENABLED: ${ASKMYDOCS_JEV_ENABLED:-true}
+      TYPESAFE_API_KEY: ${TYPESAFE_API_KEY:-}
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+      ASKMYDOCS_LOG_LEVEL: ${ASKMYDOCS_LOG_LEVEL:-INFO}
+    volumes:
+      - askmydocs_data:/app/data
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+    # Uncomment to expose GPU acceleration on an NVIDIA host:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+volumes:
+  askmydocs_data:
+  ollama_models:

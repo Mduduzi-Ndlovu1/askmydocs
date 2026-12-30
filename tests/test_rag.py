@@ -63,3 +63,34 @@ def test_question_length_validation(sample_ws):
     import pytest
     with pytest.raises(ValueError):
         ask(sample_ws, "x", StubLLM())
+
+
+def test_help_intent_returns_guide_without_llm(sample_ws):
+    docs = sample_ws.list_documents()
+    stub = StubLLM("should not be called")
+    res = answer_question("what can you do?", sample_ws.retriever, stub, documents=docs)
+    assert res["meta"] is True and res["meta_kind"] == "help"
+    assert res["refused"] is False and "citations" in res["answer"].lower()
+    assert stub.calls == []
+
+
+def test_document_list_intent_lists_loaded_docs(sample_ws):
+    docs = sample_ws.list_documents()
+    stub = StubLLM("should not be called")
+    res = answer_question("what documents reside here ?", sample_ws.retriever, stub, documents=docs)
+    assert res["meta"] is True and res["meta_kind"] == "document_list"
+    assert res["refused"] is False
+    assert "01-product-overview.md" in res["answer"]
+    assert "07-customer-feedback-q4.md" in res["answer"]
+    assert "There are 7 documents loaded" in res["answer"]
+    assert stub.calls == []
+
+
+def test_overview_intent_uses_first_chunk_per_document(sample_ws):
+    docs = sample_ws.list_documents()
+    stub = StubLLM("The documents cover NovaDesk product, pricing, API, security, support and feedback [1][2][3].")
+    res = answer_question("summarize the documents", sample_ws.retriever, stub, documents=docs)
+    assert res["refused"] is False and res["meta"] is False
+    assert len(stub.calls) == 1
+    assert len(res["retrieved_docs"]) == 7
+    assert len(res["citations"]) == 3

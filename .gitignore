@@ -6,4 +6,4 @@ __pycache__/
 data/
 node_modules/
 *.tmp
-evals/run.log
+*.log

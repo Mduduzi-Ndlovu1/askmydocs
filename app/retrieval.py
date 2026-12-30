@@ -13,7 +13,7 @@ STOPWORDS = {
     "than", "too", "very", "so", "such", "there", "here", "into", "over", "under", "again",
     "further", "once", "any", "all", "both", "each", "few", "more", "most", "other", "some",
     "only", "own", "same", "just", "also", "me", "my", "mine", "us", "am", "per", "does",
-    "tell", "give", "list", "according", "document", "documents", "please",
+    "tell", "give", "list", "according", "please",
 }
 
 # Words that identify the corpus product rather than the question topic.
@@ -23,11 +23,29 @@ TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9\-']*[a-z0-9]|[a-z0-9]")
 
 
 def tokenize(text: str) -> list[str]:
-    return [t.strip("'-") for t in TOKEN_RE.findall(str(text).lower()) if len(t.strip("'-")) > 0]
+    out = []
+    for raw in TOKEN_RE.findall(str(text).lower()):
+        tok = raw.strip("'-")
+        if tok.endswith("'s"):
+            tok = tok[:-2]
+        if tok:
+            out.append(tok)
+    return out
 
 
 def content_tokens(text: str) -> list[str]:
     return [t for t in tokenize(text) if t not in STOPWORDS and t not in GENERIC_TERMS]
+
+
+def stem(token: str) -> str:
+    """Very light stemmer used only for query-term coverage matching."""
+    t = token.lower()
+    if len(t) > 4 and t.endswith("ies"):
+        return t[:-3] + "y"
+    for suffix in ("ing", "ed", "es", "s"):
+        if len(t) > len(suffix) + 2 and t.endswith(suffix):
+            return t[: -len(suffix)]
+    return t
 
 
 class BM25:
@@ -143,10 +161,10 @@ class HybridRetriever:
                 "tfidf": round(tfidf[idx], 4),
             })
         # Query-term coverage in the retrieved context (excluding generic product name).
-        q_terms = set(content_tokens(query))
+        q_terms = {stem(t) for t in content_tokens(query)}
         ctx_terms = set()
         for r in results:
-            ctx_terms.update(tokenize(r["text"]))
+            ctx_terms.update(stem(t) for t in tokenize(r["text"]))
         coverage = (len(q_terms & ctx_terms) / len(q_terms)) if q_terms else 0.0
         return {
             "results": results,

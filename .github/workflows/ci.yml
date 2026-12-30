@@ -12,9 +12,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install dependencies
+          cache: pip
+      - name: Install Python dependencies
         run: pip install -r requirements.txt
-      - name: Run unit and API tests (stub LLM, no model needed)
-        run: pytest -q
-      - name: Smoke-test the evaluation harness on its own metrics
-        run: pytest -q tests/test_metrics.py
+      - name: Unit, API, jev-router and enterprise tests (stub LLM, no model needed)
+        run: pytest -q -p no:warnings
+      - name: Evaluate the deterministic jev fallback router (37 labelled cases)
+        run: python -m evals.router_eval
+      - name: Validate the jev sketch page with the jev CLI
+        run: npx --yes -p jev-repl@0.11.0 jev check app/jev/router.jev
+
+  # Browser E2E (e2e/e2e.mjs and e2e/enterprise-e2e.mjs) needs a running Ollama model
+  # (qwen3:4b-instruct, ~2.5 GB), so it is run locally / on a self-hosted runner:
+  #   python -m uvicorn app.main:app --port 8010   ->  node e2e/e2e.mjs
+  #   node e2e/enterprise-e2e.mjs                  (spawns its own production servers)

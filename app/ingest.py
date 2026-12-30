@@ -6,6 +6,7 @@ from pathlib import Path
 ALLOWED_EXTENSIONS = {".md", ".txt", ".pdf"}
 MAX_CHARS = 900
 OVERLAP_CHARS = 120
+MAX_PDF_PAGES = 500
 
 _HEADING_RE = re.compile(r"^(#{1,6})\s+(.*\S)\s*$")
 
@@ -20,14 +21,25 @@ def extract_text(filename: str, data: bytes) -> str:
     ext = Path(filename).suffix.lower()
     if ext not in ALLOWED_EXTENSIONS:
         raise ValueError(f"Unsupported file type '{ext or '(none)'}'. Allowed: .md, .txt, .pdf")
+    if not isinstance(data, (bytes, bytearray)) or len(data) == 0:
+        raise ValueError("Uploaded file is empty")
+    # Never treat binary payloads renamed to .md/.txt as documents.
+    if b"\x00" in bytes(data[:4096]):
+        raise ValueError("File looks binary (contains NUL bytes). Upload a text .md/.txt file or a real .pdf")
     if ext == ".pdf":
+        if b"%PDF-" not in bytes(data[:1024]):
+            raise ValueError("File is not a valid PDF (missing %PDF header)")
         try:
             from pypdf import PdfReader
         except ImportError as exc:  # pragma: no cover
             raise ValueError("PDF support requires the pypdf package") from exc
         try:
             reader = PdfReader(io.BytesIO(data))
+            if len(reader.pages) > MAX_PDF_PAGES:
+                raise ValueError(f"PDF has too many pages (max {MAX_PDF_PAGES})")
             text = "\n\n".join((page.extract_text() or "") for page in reader.pages)
+        except ValueError:
+            raise
         except Exception as exc:
             raise ValueError(f"Could not read PDF: {exc}") from exc
     else:
