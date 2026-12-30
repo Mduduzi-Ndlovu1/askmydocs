@@ -71,9 +71,9 @@ blocked → refusal → upload a document and get a cited answer from it. Re-rec
 
 ## Screenshots
 
-| Home (dev mode) | Grounded answer + feedback controls |
+| Home (dev mode) | Grounded answer + citation + route metadata |
 |---|---|
-| ![Home](docs/screenshots/01-home.png) | ![Answer](docs/screenshots/08-enterprise-answer-feedback.png) |
+| ![Home](docs/screenshots/01-home.png) | ![Answer](docs/screenshots/02-answer-citations.png) |
 | **Enterprise auth gate** | **Authenticated workspace + System card** |
 | ![Auth gate](docs/screenshots/06-enterprise-auth-gate.png) | ![Authenticated](docs/screenshots/07-enterprise-authenticated.png) |
 | **Guide intent: document list (router, no LLM)** | **Corpus overview (7 docs, multi-citation)** |
