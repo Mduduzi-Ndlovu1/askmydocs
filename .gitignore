@@ -8,3 +8,4 @@ node_modules/
 *.tmp
 *.log
 docs/demo/*.webm
+tools/cloudflared.exe

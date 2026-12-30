@@ -3,7 +3,7 @@
 [![CI](https://github.com/Mduduzi-Ndlovu1/askmydocs/actions/workflows/ci.yml/badge.svg)](https://github.com/Mduduzi-Ndlovu1/askmydocs/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0f6b5c?style=flat-square)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/pytest-166%20passed-0f6b5c?style=flat-square)](#tests)
+[![Tests](https://img.shields.io/badge/pytest-168%20passed-0f6b5c?style=flat-square)](#tests)
 [![Enterprise E2E](https://img.shields.io/badge/enterprise%20E2E-62%20checks-0f6b5c?style=flat-square)](#tests)
 [![Portfolio](https://img.shields.io/badge/portfolio-mduduzi--ndlovu1.github.io-12201d?style=flat-square)](https://mduduzi-ndlovu1.github.io/)
 
@@ -57,7 +57,7 @@ machine; TypeSafe is optional and, when enabled, receives only the question text
   demo profile (`ASKMYDOCS_DEMO_MODE=true`) that lets the widget switch to live answers
   (Mode B) with one config line. See [`docs/PORTFOLIO-ASSISTANT.md`](docs/PORTFOLIO-ASSISTANT.md).
 - **Evaluation & tests** — 36-case golden set with deterministic scoring on two local
-  models; 37 labelled router cases; **166 pytest tests**; **17-check dev Playwright E2E**;
+  models; 37 labelled router cases; **168 pytest tests**; **17-check dev Playwright E2E**;
   **62-check enterprise Playwright + HTTP E2E** that boots production-configured servers;
   a static **"Ask my portfolio" widget E2E** and a **live demo-mode E2E**.
 
@@ -226,6 +226,11 @@ and `/api/feedback` are public and rate limited per IP, uploads/deletes/resets r
 and `/api/metrics` + `/api/audit` still require the admin key. Full hosting runbook:
 [`docs/PORTFOLIO-ASSISTANT.md`](docs/PORTFOLIO-ASSISTANT.md).
 
+Or run the live backend from your own PC with no hosting bill: `.\scripts\live-demo.ps1 -Publish` starts
+this read-only demo profile plus an HTTPS tunnel (Cloudflare quick tunnel, with a localhost.run SSH
+fallback), verifies it publicly, and points the portfolio widget at it; `.\scripts\stop-live-demo.ps1 -ResetSite`
+returns the site to precomputed answers. Runbook: [`docs/PORTFOLIO-ASSISTANT.md`](docs/PORTFOLIO-ASSISTANT.md) §7.0.
+
 Docker Compose (recipe; not built locally because Docker was unavailable):
 
 ```bash
@@ -237,7 +242,7 @@ docker compose exec ollama ollama pull qwen3:4b-instruct
 ### Tests
 
 ```powershell
-pytest -q                              # 166 unit/API/router/enterprise/demo/portfolio/secret-hygiene tests (stub LLM, ~4 s)
+pytest -q                              # 168 unit/API/router/enterprise/demo/portfolio/secret-hygiene tests (stub LLM, ~4 s)
 python -m evals.router_eval            # 37 labelled router cases (local fallback)
 python scripts/build_portfolio_qa.py   # rebuild precomputed "Ask my portfolio" answers (needs Ollama qwen3)
 node e2e/e2e.mjs                       # 17-check dev browser E2E (server on :8010 + real qwen3)
@@ -328,7 +333,7 @@ askmydocs/
 │  └─ results/         per-model QA results, router results
 ├─ portfolio-docs/     8 public portfolio documents (redacted CV, profile, AskMyDocs deep dives, FAQ)
 ├─ sample-docs/        7-document NovaDesk knowledge base (incl. an injection trap)
-├─ tests/              166 pytest tests (enterprise, jev router, demo profile, portfolio corpus/Q&A, secret hygiene, real-PDF, …)
+├─ tests/              168 pytest tests (enterprise, jev router, demo profile, portfolio corpus/Q&A, secret hygiene, real-PDF, …)
 ├─ e2e/
 │  ├─ e2e.mjs          17-check dev browser E2E
 │  ├─ enterprise-e2e.mjs  62-check production/enterprise E2E (spawns its own servers)
@@ -341,6 +346,8 @@ askmydocs/
 ├─ scripts/run.ps1     local launcher
 ├─ scripts/verify.ps1  one-command verification gate (pytest, router eval, jev check, E2E)
 ├─ scripts/build_portfolio_qa.py  rebuilds the precomputed "Ask my portfolio" answers
+├─ scripts/live-demo.ps1          PC-as-backend live demo: demo profile + HTTPS tunnel (+ -Publish to flip liveApiUrl)
+├─ scripts/stop-live-demo.ps1     stops the live demo (add -ResetSite to revert the site to Mode A)
 ├─ Dockerfile          non-root hardened image (untested: Docker absent in build env)
 ├─ docker-compose.yml  askmydocs + Ollama stack (untested)
 ├─ .env.example        documented configuration template (secrets default to empty)

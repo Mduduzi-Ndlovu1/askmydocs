@@ -219,6 +219,28 @@ def test_rate_limit_applies_without_auth_and_covers_failed_auth(tmp_path):
     assert client.get("/api/health").status_code == 200
 
 
+def test_trusted_proxy_headers_give_each_visitor_their_own_rate_limit_bucket(tmp_path):
+    client, _stub, _app, _settings = make_app(tmp_path, rate_limit_per_minute=2, trust_proxy_headers=True)
+    visitor_a = {"CF-Connecting-IP": "203.0.113.10"}
+    assert client.get("/api/documents", headers=visitor_a).status_code == 200
+    assert client.get("/api/documents", headers=visitor_a).status_code == 200
+    assert client.get("/api/documents", headers=visitor_a).status_code == 429
+    # A different visitor behind the same tunnel is unaffected.
+    assert client.get("/api/documents", headers={"CF-Connecting-IP": "203.0.113.20"}).status_code == 200
+    # X-Forwarded-For (first hop) is used when CF-Connecting-IP is absent.
+    assert client.get("/api/documents", headers={"X-Forwarded-For": "198.51.100.7, 10.0.0.1"}).status_code == 200
+    # Garbage header values are ignored (falls back to the socket IP bucket).
+    assert client.get("/api/documents", headers={"CF-Connecting-IP": "not-an-ip"}).status_code == 200
+
+
+def test_proxy_headers_are_ignored_unless_explicitly_trusted(tmp_path):
+    client, _stub, _app, _settings = make_app(tmp_path, rate_limit_per_minute=2)
+    assert client.get("/api/documents", headers={"CF-Connecting-IP": "203.0.113.10"}).status_code == 200
+    assert client.get("/api/documents", headers={"CF-Connecting-IP": "203.0.113.20"}).status_code == 200
+    # Default: headers are not trusted, so both calls share the socket-IP bucket.
+    assert client.get("/api/documents", headers={"CF-Connecting-IP": "203.0.113.30"}).status_code == 429
+
+
 # --------------------------------------------------------------------------- headers / request ids / OpenAPI
 def test_security_headers_request_id_and_timing(tmp_path):
     client, _stub, _app, _settings = make_app(tmp_path)

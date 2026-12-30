@@ -186,6 +186,39 @@ is unreachable.
 Never expose Ollama (`:11434`) publicly. The demo backend needs **no API key for visitors**;
 only the admin key (kept in the host's secret manager) is required.
 
+### 7.0 Your own PC + HTTPS tunnel (zero account) — the quickest way to go live
+
+GitHub Pages is HTTPS, so it cannot call `http://<your-PC>:8010` directly (mixed content + home NAT). The packaged scripts solve this with an outbound HTTPS tunnel — no router ports are opened, and only AskMyDocs (never Ollama) is exposed:
+
+```powershell
+cd "C:\Users\mdudu\OneDrive\Documents\Default Project\ai-portfolio\askmydocs"
+.\scripts\live-demo.ps1 -Publish
+```
+
+What it does:
+
+1. Ensures Ollama is running (CPU mode if needed) and starts AskMyDocs in **read-only public demo mode** on `127.0.0.1:8013` with the `portfolio-docs/` corpus, CORS for the portfolio origin, trusted-proxy header handling for per-visitor rate limiting, and a generated admin key stored in `data/live-demo/admin.key`.
+2. Opens a free HTTPS tunnel: **Cloudflare quick tunnel** (`cloudflared`, downloaded to `tools/` on first run; per-visitor rate-limit buckets via `CF-Connecting-IP`) with automatic fallback to a **localhost.run SSH tunnel** (no account, uses `ssh.exe`; localhost.run does not forward client IPs, so the rate limit applies to one shared bucket and defaults to 20/min). Force one with `-Provider cloudflared` or `-Provider ssh`.
+3. Verifies the public URL answers `/api/health` **before** using it, then (with `-Publish`) writes it into `portfolio-site/assets/portfolio-config.js` (`liveApiUrl`), commits and pushes — GitHub Pages redeploys in ~30–60 s.
+
+While it runs, visitors to https://mduduzi-ndlovu1.github.io/ get **live qwen3 answers from your PC** with citations and 👍/👎 feedback; the widget badge shows “live demo connected”. If the PC sleeps, the tunnel dies or you stop the scripts, the widget automatically falls back to the precomputed Mode A answers.
+
+Stop / go back to static answers:
+
+```powershell
+.\scripts\stop-live-demo.ps1                # stop backend + tunnel
+.\scripts\stop-live-demo.ps1 -ResetSite     # also set liveApiUrl back to "" and push
+```
+
+**Important caveats**
+
+- Quick-tunnel / localhost.run URLs are **ephemeral**: they change every time you restart the tunnel. Re-run `live-demo.ps1 -Publish` after a restart (and keep the PC awake while live) or the site falls back to precomputed answers.
+- Cloudflare quick-tunnel DNS registration can occasionally be slow or flaky (a new hostname may return NXDOMAIN for a few minutes); the script retries and verifies reachability before publishing, then falls back to localhost.run.
+- Rate limiting is per visitor IP with Cloudflare tunnels (`ASKMYDOCS_TRUST_PROXY_HEADERS=true` trusts `CF-Connecting-IP` / `X-Forwarded-For`); with localhost.run all visitors share one bucket.
+- `ASKMYDOCS_TRUST_PROXY_HEADERS=true` must only be used behind a trusted local tunnel/proxy — never expose the uvicorn port directly with it enabled.
+- For a **permanent** URL (no re-publishing after a restart) use a named Cloudflare Tunnel on your own domain, Tailscale Funnel, or deploy to a VM/Space (§7.1–7.2).
+- At the time of writing the site is live through this PC tunnel (`liveApiUrl` in `portfolio-site/assets/portfolio-config.js` holds the active URL); `stop-live-demo.ps1 -ResetSite` reverts to Mode A.
+
 ### 7.1 Small VM (recommended: predictable CPU, ~$5–10/month, 4 GB RAM)
 
 ```bash
@@ -362,9 +395,10 @@ eval") so test-count changes don't make the video stale.
 | Demo profile (8 tests: corpus swap, public visitor routes, 403 mutations, admin protection, stale index refresh, env, validation) | `pytest -q tests/test_demo_mode.py` | 8 passed |
 | Precomputed Q&A output (31/31, citations, PII guards, scorer) | `pytest -q tests/test_portfolio_qa.py` | 4 passed |
 | Secret hygiene incl. corpus | `pytest -q tests/test_secret_hygiene.py` | 7 passed |
-| Full pytest suite | `pytest -q` | **166 passed** |
+| Full pytest suite | `pytest -q` | **168 passed** |
 | Mode A widget E2E (static, no backend) | `node e2e/portfolio-widget-e2e.mjs` | **15/15 checks passed** |
 | Mode B demo + live widget hook E2E (real qwen3, production config) | `node e2e/demo-mode-e2e.mjs` | **24/24 checks passed** |
+| Live PC tunnel (GitHub Pages → HTTPS tunnel → PC demo backend → qwen3) | `.\scripts\live-demo.ps1 -Publish` + browser on the live site | live answer in ~11 s with citations + feedback; see §7.0 |
 | Widget layout check (desktop + mobile, no overflow, zero console errors) | included in both E2E scripts | passed |
 
 The live Mode B E2E and the demo profile were developed and verified locally against the

@@ -86,6 +86,35 @@ def extract_admin_key(headers, settings) -> str | None:
     return (headers.get("x-admin-key") or "").strip() or extract_api_key(headers)
 
 
+def _sanitize_ip(value: str | None) -> str | None:
+    """Return a clean IP address from a header value, or None if it does not look like one."""
+    candidate = (value or "").strip()
+    if not candidate:
+        return None
+    candidate = candidate.split(",")[0].strip()  # first entry of X-Forwarded-For
+    if candidate.startswith("[") and "]" in candidate:  # [ipv6]:port
+        candidate = candidate[1:candidate.index("]")]
+    elif candidate.count(":") == 1 and "." in candidate:  # 1.2.3.4:5678
+        candidate = candidate.split(":")[0]
+    return candidate if re.fullmatch(r"[0-9A-Fa-f:.]{3,45}", candidate) else None
+
+
+def resolve_client_ip(request, trust_proxy_headers: bool = False) -> str:
+    """Client IP used for rate-limit buckets and access logs.
+
+    Proxy headers are trusted only when ASKMYDOCS_TRUST_PROXY_HEADERS=true (for example
+    behind a local cloudflared tunnel or nginx on 127.0.0.1). Cloudflare's
+    CF-Connecting-IP is preferred, then the first X-Forwarded-For entry; anything that is
+    not a plausible IP is ignored and the socket address is used.
+    """
+    if trust_proxy_headers:
+        headers = request.headers
+        ip = _sanitize_ip(headers.get("cf-connecting-ip")) or _sanitize_ip(headers.get("x-forwarded-for"))
+        if ip:
+            return ip
+    return request.client.host if request.client else "unknown"
+
+
 def match_api_key(provided: str, settings) -> str | None:
     """Return an actor label for a valid key, else None. Never returns the key itself."""
     admin = settings.admin_key_resolved

@@ -12,7 +12,7 @@
 
 | # | Suite | Command | Result | Evidence |
 |---|---|---|---|---|
-| 1 | Unit, API, jev router, enterprise security/ops, demo profile, portfolio corpus/Q&A, secret hygiene, PDF regression (stub LLM) | `pytest -q` | **166 passed** (~3.7 s) | exit 0 |
+| 1 | Unit, API, jev router, enterprise security/ops, demo profile, portfolio corpus/Q&A, secret hygiene, PDF regression (stub LLM) | `pytest -q` | **168 passed** (~3.7 s) | exit 0 |
 | 2 | jev router labelled evaluation (local fallback) | `python -m evals.router_eval` | **37/37 (100%)** | `evals/results/router-eval-local-fallback.json` |
 | 3 | jev sketch page parse | `jev check app/jev/router.jev` | **2 questions** (`is_prompt_injection` noul, `intent` choice) | jev-repl 0.11.0 |
 | 4 | jev CLI JSON envelope round-trip (`--mock`, plumbing only) | `tests/test_jev_router.py::test_jev_cli_mock_roundtrip_shape_when_installed` | **passed** | simulated noise; not treated as judgement |
@@ -22,7 +22,8 @@
 | 8 | Precomputed portfolio Q&A (31 recruiter questions, real qwen3) | `python scripts/build_portfolio_qa.py` | **31/31 (100%)** cited answers scored PASS | `evals/portfolio/portfolio_qa.json` |
 | 9 | Mode A "Ask my portfolio" widget E2E (static site, no model) | `node e2e/portfolio-widget-e2e.mjs` | **15/15 checks passed** | stdout |
 | 10 | Mode B demo profile + live widget hook E2E (real qwen3, production config) | `node e2e/demo-mode-e2e.mjs` | **24/24 checks passed** | stdout |
-| 11 | Full verification gate | `.\scripts\verify.ps1` | runs the local suites in order | `scripts/verify.ps1` |
+| 11 | Live PC tunnel (GitHub Pages → HTTPS tunnel → PC demo backend → qwen3) | `.\scripts\live-demo.ps1 -Publish` + browser on the live site | live answer in ~11 s with citations + feedback | `docs/PORTFOLIO-ASSISTANT.md` §7.0 |
+| 12 | Full verification gate | `.\scripts\verify.ps1` | runs the local suites in order | `scripts/verify.ps1` |
 
 The enterprise E2E boots its own servers, so it is independent of any running dev server:
 

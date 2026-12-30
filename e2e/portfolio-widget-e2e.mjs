@@ -4,8 +4,9 @@
 //
 // Usage:  node e2e/portfolio-widget-e2e.mjs
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -44,8 +45,18 @@ if (!existsSync(join(SITE, "assets", "portfolio-qa.json"))) {
   process.exit(1);
 }
 
+// Work on a temporary copy with liveApiUrl forced to "" so this Mode A suite stays valid
+// even when the deployed site currently has a live backend (Mode B) configured.
+const SITE_COPY = mkdtempSync(join(tmpdir(), "askmydocs-widget-e2e-"));
+cpSync(SITE, SITE_COPY, { recursive: true, filter: (src) => !src.includes(".git") });
+const configPath = join(SITE_COPY, "assets", "portfolio-config.js");
+const config = readFileSync(configPath, "utf8");
+const staticConfig = config.replace(/(^\s*liveApiUrl:\s*)"[^"]*"/m, '$1""');
+if (staticConfig === config && !/liveApiUrl:\s*""/.test(config)) throw new Error("could not force Mode A config in temp site copy");
+writeFileSync(configPath, staticConfig, "utf8");
+
 const server = spawn(PYTHON, ["-m", "http.server", String(PORT), "--bind", "127.0.0.1"], {
-  cwd: SITE, windowsHide: true, stdio: "ignore",
+  cwd: SITE_COPY, windowsHide: true, stdio: "ignore",
 });
 
 function httpOk(url) {
@@ -196,4 +207,5 @@ try {
   if (process.platform === "win32" && server.pid) {
     try { spawnSync("taskkill", ["/pid", String(server.pid), "/T", "/F"], { stdio: "ignore" }); } catch { /* ignore */ }
   }
+  try { rmSync(SITE_COPY, { recursive: true, force: true }); } catch { /* ignore */ }
 }

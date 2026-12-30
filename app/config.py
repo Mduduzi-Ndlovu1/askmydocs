@@ -97,6 +97,7 @@ class Settings:
     admin_key: str | None = None
     rate_limit_per_minute: int = 120
     cors_origins: tuple[str, ...] = ()
+    trust_proxy_headers: bool = False
     environment: str = "development"
     log_level: str = "INFO"
     log_dir: Path | None = None
@@ -135,6 +136,7 @@ class Settings:
             admin_key=(os.getenv("ASKMYDOCS_ADMIN_KEY") or "").strip() or None,
             rate_limit_per_minute=_env_int("ASKMYDOCS_RATE_LIMIT_PER_MINUTE", 120),
             cors_origins=_env_csv("ASKMYDOCS_CORS_ORIGINS"),
+            trust_proxy_headers=_env_bool("ASKMYDOCS_TRUST_PROXY_HEADERS", False),
             environment=(os.getenv("ASKMYDOCS_ENV") or "development").strip().lower(),
             log_level=(os.getenv("ASKMYDOCS_LOG_LEVEL") or "INFO").strip().upper(),
             log_dir=log_dir,

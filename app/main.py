@@ -36,6 +36,7 @@ from .security import (
     extract_api_key,
     key_fingerprint,
     log_json,
+    resolve_client_ip,
     sanitize_request_id,
     sha256_text,
     utc_now,
@@ -110,12 +111,11 @@ def sanitize_filename(name: str | None) -> str:
     return raw
 
 
-def rate_limit_key(request: Request) -> str:
+def rate_limit_key(request: Request, settings) -> str:
     provided = extract_api_key(request.headers) or (request.headers.get("x-admin-key") or "").strip()
     if provided:
         return "key:" + key_fingerprint(provided)
-    client = request.client.host if request.client else "unknown"
-    return "ip:" + client
+    return "ip:" + resolve_client_ip(request, settings.trust_proxy_headers)
 
 
 def metrics_route_template(request: Request, path: str) -> str:
@@ -207,7 +207,7 @@ def create_app(data_dir=None, llm=None, sample_docs_dir=None, load_samples: bool
 
         if is_api and not public_api and method != "OPTIONS":
             # 1. Rate limit first so brute-force auth attempts and expensive calls are bounded.
-            allowed, remaining, reset_after = rate_limiter.check(rate_limit_key(request))
+            allowed, remaining, reset_after = rate_limiter.check(rate_limit_key(request, settings))
             limit = rate_limiter.limit
             if not allowed:
                 metrics.inc("security.rate_limited")
@@ -265,7 +265,7 @@ def create_app(data_dir=None, llm=None, sample_docs_dir=None, load_samples: bool
         log_json(
             ACCESS_LOGGER, "request", request_id=request_id, method=method, path=path,
             route=route_template, status=response.status_code, duration_ms=duration_ms,
-            actor=actor, client=request.client.host if request.client else None,
+            actor=actor, client=resolve_client_ip(request, settings.trust_proxy_headers),
         )
         return response
 
