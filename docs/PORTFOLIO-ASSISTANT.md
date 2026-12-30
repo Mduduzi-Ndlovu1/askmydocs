@@ -17,7 +17,7 @@
 |---|---|---|
 | Backend needed | None — pure GitHub Pages | AskMyDocs demo server (VM, Hugging Face Space, or Cloudflare Worker in front) |
 | Answers | Precomputed by running the real AskMyDocs pipeline (qwen3:4b-instruct) over `portfolio-docs/` | Generated live per question by a local Ollama model |
-| Questions | Curated set in `evals/portfolio/questions.json` (31 questions) + in-browser matching for free text | Any question the model can answer from the corpus |
+| Questions | Curated set in `evals/portfolio/questions.json` (38 questions) + in-browser matching for free text | Any question the model can answer from the corpus |
 | Citations | Source cards link to `portfolio-docs/<file>` on GitHub | Same, live |
 | Cost / risk | $0, no abuse surface | Hosting cost + rate limiting + abuse monitoring |
 | Fallback | — | Widget automatically falls back to Mode A if the backend is down/slow |
@@ -74,14 +74,16 @@ widget renders answer, source cards and feedback buttons. If anything fails or t
 | Path | Repo | Purpose |
 |---|---|---|
 | `portfolio-docs/*.md` | askmydocs | **Public corpus** (8 documents). Everything here is public via citations. |
-| `evals/portfolio/questions.json` | askmydocs | 31 curated recruiter questions with categories, expected docs, keyword groups, `suggested` flags |
+| `evals/portfolio/questions.json` | askmydocs | 38 curated recruiter questions with categories, expected docs, keyword groups, `suggested` flags |
 | `scripts/build_portfolio_qa.py` | askmydocs | Runs the real pipeline → `evals/portfolio/portfolio_qa.json`; scores each answer |
-| `evals/portfolio/portfolio_qa.json` | askmydocs | Canonical Mode A output (31 cited answers + summary) |
+| `evals/portfolio/portfolio_qa.json` | askmydocs | Canonical Mode A output (38 cited answers + summary) |
 | `tests/test_demo_mode.py` | askmydocs | 8 tests for the read-only demo profile |
 | `tests/test_portfolio_docs.py` | askmydocs | Corpus completeness + **PII/secret guards** |
 | `tests/test_portfolio_qa.py` | askmydocs | Q&A output quality + PII guards + scorer unit tests |
 | `e2e/portfolio-widget-e2e.mjs` | askmydocs | Mode A browser E2E (serves portfolio-site locally, no Ollama needed) |
 | `e2e/demo-mode-e2e.mjs` | askmydocs | Mode B E2E: boots production demo server + live widget with real qwen3 + fallback path |
+| `docs/SALES-PLAYBOOK.md` | askmydocs | Sales content dossier: facts, proof points, projects, objection-handling matrix, sales-mode behaviour |
+| `tests/test_sales_mode.py` | askmydocs | 10 unit/API tests for the sales pivot, framing, deterministic fallback and injection safety |
 | `docs/PORTFOLIO-ASSISTANT.md` | askmydocs | This runbook |
 | `assets/portfolio-qa.json` | portfolio-site | Copy of the Q&A JSON served by the widget |
 | `assets/portfolio-widget.js` | portfolio-site | Widget: matching, rendering, citations, live call, fallback, feedback |
@@ -136,9 +138,11 @@ python scripts\build_portfolio_qa.py --copy-to "..\portfolio-site\assets\portfol
 - With only the standard library/venv: `pip install -r requirements.txt` (already includes
   `requests`, `pypdf`, `python-dotenv`).
 
-**Latest build:** 31/31 (100%) — answerable 29/29 (including salary-on-request, evaluation
-results 35/36, enterprise features, secrets policy), refusal 1/1 (out-of-scope question),
-injection 1/1 (blocked pre-LLM). Generated with `qwen3:4b-instruct`, local fallback router.
+**Latest build:** 38/38 (100%) — answerable 36/36 (including why-hire, strengths, Go/other stacks,
+financial systems & payments, AI/LLM experience, years of experience, gaps, salary-on-request,
+evaluation results 35/36, enterprise features, secrets policy), refusal 1/1 (out-of-scope question),
+injection 1/1 (blocked pre-LLM). Generated with `qwen3:4b-instruct`, local fallback router, with
+the sales framing enabled for answerable questions.
 
 **How the widget matches free text:** tokenises the question, applies a small synonym map
 (`shipped→built`, `pay→salary`, `relocating→relocate`, …), strips stopwords, computes an
@@ -161,6 +165,7 @@ lexical, not an LLM: Mode A is a preview, not open-ended.
 | Admin protection | `/api/metrics` and `/api/audit` still require `ASKMYDOCS_ADMIN_KEY`; in `ASKMYDOCS_ENV=production` the demo profile **refuses to start** without an admin key (or API keys) |
 | Rate limit | `ASKMYDOCS_RATE_LIMIT_PER_MINUTE` per IP/key (recommend **6/minute** for a public demo); health/ready exempt |
 | CORS | `ASKMYDOCS_CORS_ORIGINS=https://mduduzi-ndlovu1.github.io` (plus local origins for tests) |
+| Sales mode | `ASKMYDOCS_SALES_MODE=true` (set by `live-demo.ps1`): direct answers framed warmly; uncovered questions pivot honestly to documented strengths + email; see §6b |
 | Audit / feedback | Actor `demo-visitor`; questions hashed (16-hex SHA-256); raw questions/answers/keys never logged |
 | Health | `demo_mode: true`, `auth_mode: "demo"` |
 | Router | jev / TypeSafe if `TYPESAFE_API_KEY` + CLI exist, otherwise deterministic `local-fallback` |
@@ -173,11 +178,74 @@ pytest -q tests/test_demo_mode.py      # 8 fast tests, no model needed
 node e2e/demo-mode-e2e.mjs             # boots the real demo server + live widget (needs Ollama qwen3:4b)
 ```
 
-`e2e/demo-mode-e2e.mjs` starts a production demo server on `:8013`, serves a temporary copy
-of the portfolio site on `:8021` with `liveApiUrl` pointed at it, verifies public asks with
+`e2e/demo-mode-e2e.mjs` starts a production demo server on an isolated port (`:8014` by
+default, so it never collides with the live PC backend on `:8013`), serves a temporary copy
+of the portfolio site on `:8022` with `liveApiUrl` pointed at it, verifies public asks with
 real qwen3, injection block, guide intent, 403 mutations, admin protection, CORS, audit
 privacy, the live widget answer with feedback, **and** the fallback path when the backend
 is unreachable.
+
+---
+
+## 6b. Sales mode — selling Mduduzi's expertise
+
+The portfolio backend runs with `ASKMYDOCS_SALES_MODE=true` (set by `scripts/live-demo.ps1`).
+The content and objection-handling playbook lives in
+[`SALES-PLAYBOOK.md`](SALES-PLAYBOOK.md); this section describes the behaviour.
+
+**What changes when sales mode is on**
+
+1. **Warm, honest framing on direct answers.** `answer_question(..., sales_fallback=True)` appends
+   `SALES_FRAMING` to the strict grounding prompt: be warm/confident, connect the answer to
+   Mduduzi's strongest relevant documented experience, and invite the reader to email
+   `Mduduzindlovu02@gmail.com`. Facts and `[n]` citations remain mandatory; the model is told never
+   to invent anything outside the sources.
+2. **Sales pivot instead of bare refusal.** When a question is not answered directly —
+   `low_coverage`, `no_retrieval`, or the model returns `INSUFFICIENT_CONTEXT` — the assistant
+   makes one extra call with `SALES_SYSTEM_PROMPT` / `build_sales_pivot_messages`: say plainly the
+   topic is not covered/not listed, then use **only the retrieved sources** to highlight the most
+   relevant strengths or adjacent experience with `[n]` citations, and invite email contact.
+3. **Deterministic safety net.** If the pivot call fails, refuses, or returns forbidden output —
+   or there are no sources at all — the assistant returns `SALES_NO_SOURCES_MESSAGE`: a short,
+   factual profile pitch with the email address. No model output is trusted blindly here.
+4. **Guardrails are unchanged.** Prompt injection is still blocked before any LLM call; forbidden
+   outputs are blocked; citations are parsed/validated; `sales_mode` never invents employers,
+   dates, years, degrees, projects or technologies. Gaps are admitted (e.g. "Go is not listed in
+   his documented stack — his languages are JavaScript, TypeScript and Python…").
+
+**Response fields** (`POST /api/ask`):
+
+| Field | Meaning |
+|---|---|
+| `sales_pivot: true` | Answer came from the pivot (or deterministic pitch) rather than a direct grounded answer |
+| `pivot_reason` | `low_coverage` · `no_retrieval` · `llm_insufficient_context` (or `*_pivot_failed` for the deterministic pitch) |
+| `grounded` / `citations` | Citations parsed from the pivot answer (when supported by sources) |
+| `refused` / `flagged` | `false` for sales pivots; injections remain `true`/`true` |
+
+**UI:** grounded direct answers show **Grounded**; pivot answers with citations show **Grounded**
+with source cards; a deterministic pitch without citations shows **Pitch**; the static Mode A
+preview has a matching sales fallback for unmatched questions (headline strengths + email).
+
+**Default for generic deployments stays strict** (`ASKMYDOCS_SALES_MODE=false`), so the 36-case
+golden-set evaluation (refusal 8/8, injection 6/6, 97.2%) is unchanged. `GET /api/health`
+reports `sales_mode`.
+
+**Sales content in the corpus (`portfolio-docs/`)** — still 8 docs, no PII:
+
+- `01-profile.md`: added **Why hire Mduduzi** elevator pitch.
+- `07-faq.md`: added **Why should we hire Mduduzi?**, **What are Mduduzi's greatest strengths?**,
+  **Does Mduduzi know Go?**, **Does Mduduzi know Rust, Java or C#?**, **What is Mduduzi's
+  experience with financial systems, payments or fintech?**, **What is Mduduzi's experience with
+  AI and LLMs?**, **How much professional experience does Mduduzi have?**, **What are Mduduzi's
+  gaps or weaknesses?**, **What would Mduduzi bring in his first 90 days?**, **How should we
+  evaluate or interview Mduduzi?**; updated the "outside the knowledge base" answer to describe
+  the honest pivot.
+- `evals/portfolio/questions.json`: 38 recruiter questions (31 original + 7 sales/objection
+  questions, 4 new suggested chips: "Why should we hire Mduduzi?", "What are Mduduzi's greatest
+  strengths?", "Does Mduduzi know Go?", "What is Mduduzi's experience with financial systems or
+  payments?"). Precomputed answers are built with the sales framing enabled for answerable
+  questions; the refusal-category question (favourite programming language) still stays a
+  refusal, and the injection case stays blocked.
 
 ---
 
@@ -431,11 +499,12 @@ eval") so test-count changes don't make the video stale.
 |---|---|---|
 | Public corpus guards (8 docs, key facts, no PII/secrets, single email) | `pytest -q tests/test_portfolio_docs.py` | 4 passed |
 | Demo profile (8 tests: corpus swap, public visitor routes, 403 mutations, admin protection, stale index refresh, env, validation) | `pytest -q tests/test_demo_mode.py` | 8 passed |
-| Precomputed Q&A output (31/31, citations, PII guards, scorer) | `pytest -q tests/test_portfolio_qa.py` | 4 passed |
+| Precomputed Q&A output (38/38, citations, PII guards, scorer) | `pytest -q tests/test_portfolio_qa.py` | 4 passed |
+| Sales mode unit/API tests (pivot, framing, deterministic fallback, injection, env) | `pytest -q tests/test_sales_mode.py` | **10 passed** |
 | Secret hygiene incl. corpus | `pytest -q tests/test_secret_hygiene.py` | 7 passed |
-| Full pytest suite | `pytest -q` | **168 passed** |
-| Mode A widget E2E (static, no backend) | `node e2e/portfolio-widget-e2e.mjs` | **15/15 checks passed** |
-| Mode B demo + live widget hook E2E (real qwen3, production config) | `node e2e/demo-mode-e2e.mjs` | **24/24 checks passed** |
+| Full pytest suite | `pytest -q` | **178 passed** |
+| Mode A widget E2E (static, no backend) | `node e2e/portfolio-widget-e2e.mjs` | **17/17 checks passed** |
+| Mode B demo + live widget hook E2E (real qwen3, production config, sales mode) | `node e2e/demo-mode-e2e.mjs` | **27/27 checks passed** |
 | Live PC tunnel (GitHub Pages → HTTPS tunnel → PC demo backend → qwen3) | `.\scripts\live-demo.ps1 -Publish` + browser on the live site | live answer in ~11 s with citations + feedback; see §7.0 |
 | Automatic watchdog (tunnel-kill auto-repair, stop/disable, re-enable cold recovery, safety-net task) | manual tests via `scripts/live-demo-watchdog.ps1` + Task Scheduler | **passed** — see §7.0 |
 | Widget layout check (desktop + mobile, no overflow, zero console errors) | included in both E2E scripts | passed |

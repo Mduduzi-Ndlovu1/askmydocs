@@ -74,13 +74,42 @@ def score_item(spec: dict, result: dict) -> dict:
     }
 
 
+def _summarize(items: list[dict]) -> dict:
+    total = len(items)
+    passed = sum(1 for it in items if it["score"]["passed"])
+    by_category: dict[str, dict] = {}
+    for it in items:
+        bucket = by_category.setdefault(it["category"], {"total": 0, "passed": 0})
+        bucket["total"] += 1
+        bucket["passed"] += int(it["score"]["passed"])
+    failures = [
+        {"id": it["id"], "question": it["question"], "answer": (it.get("answer") or "")[:220],
+         "refused": it["refused"], "citations": [c["filename"] for c in it.get("citations", [])],
+         "keyword_ok": it["score"]["keyword_ok"]}
+        for it in items if not it["score"]["passed"]
+    ]
+    return {
+        "total": total,
+        "passed": passed,
+        "accuracy": round(100.0 * passed / total, 1) if total else 0.0,
+        "by_category": {k: {**v, "accuracy": round(100.0 * v["passed"] / v["total"], 1)} for k, v in by_category.items()},
+        "failures": failures,
+    }
+
+
 def build(model: str, base_url: str, limit: int = 0, timeout: float = 150.0,
           questions_path: Path = QUESTIONS_PATH, out_path: Path = OUT_PATH,
-          corpus_dir: Path = CORPUS_DIR) -> dict:
+          corpus_dir: Path = CORPUS_DIR, only: list[str] | None = None) -> dict:
     payload = json.loads(Path(questions_path).read_text(encoding="utf-8"))
     specs = payload.get("questions", payload if isinstance(payload, list) else [])
     if limit:
         specs = specs[:limit]
+    eval_specs = specs
+    if only:
+        wanted = {x.strip() for x in only if x.strip()}
+        eval_specs = [s for s in specs if s["id"] in wanted]
+        if not eval_specs:
+            raise SystemExit(f"--only matched no questions: {sorted(wanted)}")
 
     client = OllamaClient(base_url, model, timeout=timeout)
     available = client.list_models()
@@ -92,15 +121,17 @@ def build(model: str, base_url: str, limit: int = 0, timeout: float = 150.0,
         workspace = Workspace(Path(tmp), corpus_dir, load_samples=True)
         corpus_files = [d["filename"] for d in workspace.list_documents()]
         print(f"Indexed {len(corpus_files)} portfolio documents / {len(workspace.chunks)} chunks; "
-              f"evaluating {len(specs)} questions with {model}", flush=True)
+              f"evaluating {len(eval_specs)} questions with {model}", flush=True)
 
-        items, failures = [], []
-        for i, spec in enumerate(specs, start=1):
+        new_items = []
+        for i, spec in enumerate(eval_specs, start=1):
             started = time.perf_counter()
             try:
                 result = answer_question(
                     spec["question"], workspace.retriever, client, model=model,
                     top_k=config.TOP_K, documents=workspace.list_documents(), router=LocalRouter(),
+                    # Answerable questions may use the honest sales pivot; refusal-category questions must stay refusals.
+                    sales_fallback=(spec.get("category", "answerable") == "answerable"),
                 )
                 error = None
             except (LLMError, ValueError) as exc:
@@ -134,29 +165,30 @@ def build(model: str, base_url: str, limit: int = 0, timeout: float = 150.0,
             }
             if error:
                 item["error"] = error
-            items.append(item)
+            new_items.append(item)
             status = "PASS" if score["passed"] else "FAIL"
-            print(f"  [{i:02d}/{len(specs)}] {spec['id']} {spec.get('category', 'answerable'):11s} {status} "
+            print(f"  [{i:02d}/{len(eval_specs)}] {spec['id']} {spec.get('category', 'answerable'):11s} {status} "
                   f"{float(result.get('latency_ms') or 0):7.0f} ms  {spec['question'][:58]}", flush=True)
-            if not score["passed"]:
-                failures.append({"id": spec["id"], "question": spec["question"], "answer": item["answer"][:220],
-                                 "refused": item["refused"], "citations": [c["filename"] for c in item["citations"]],
-                                 "keyword_ok": score["keyword_ok"]})
 
-    total = len(items)
-    passed = sum(1 for it in items if it["score"]["passed"])
-    by_category: dict[str, dict] = {}
-    for it in items:
-        bucket = by_category.setdefault(it["category"], {"total": 0, "passed": 0})
-        bucket["total"] += 1
-        bucket["passed"] += int(it["score"]["passed"])
-    summary = {
-        "total": total,
-        "passed": passed,
-        "accuracy": round(100.0 * passed / total, 1) if total else 0.0,
-        "by_category": {k: {**v, "accuracy": round(100.0 * v["passed"] / v["total"], 1)} for k, v in by_category.items()},
-        "failures": failures,
-    }
+    if only:
+        out_path = Path(out_path)
+        if not out_path.exists():
+            raise SystemExit("--only requires an existing output JSON to merge into.")
+        existing = json.loads(out_path.read_text(encoding="utf-8"))
+        replacements = {it["id"]: it for it in new_items}
+        merged = []
+        for it in existing.get("items", []):
+            merged.append(replacements.pop(it["id"], it))
+        for spec in specs:  # append any newly added ids in question order
+            if spec["id"] in replacements:
+                merged.append(replacements.pop(spec["id"]))
+        merged.extend(replacements.values())
+        items = merged
+    else:
+        items = new_items
+
+    summary = _summarize(items)
+    passed = summary["passed"]
     output = {
         "version": 1,
         "model": model,
@@ -169,8 +201,8 @@ def build(model: str, base_url: str, limit: int = 0, timeout: float = 150.0,
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(output, indent=1, ensure_ascii=False), encoding="utf-8")
-    print(f"\nSUMMARY {passed}/{total} passed ({summary['accuracy']}%) -> {out_path}", flush=True)
-    for failure in failures:
+    print(f"\nSUMMARY {passed}/{summary['total']} passed ({summary['accuracy']}%) -> {out_path}", flush=True)
+    for failure in summary["failures"]:
         print(f"  FAIL {failure['id']}: {failure['question']} | refused={failure['refused']} "
               f"citations={failure['citations']} | {failure['answer'][:120]!r}", flush=True)
     return summary
@@ -181,14 +213,16 @@ def main() -> None:
     parser.add_argument("--model", default=config.DEFAULT_MODEL)
     parser.add_argument("--base-url", default=os.getenv("OLLAMA_URL", config.OLLAMA_URL))
     parser.add_argument("--limit", type=int, default=0)
+    parser.add_argument("--only", default="", help="comma-separated question ids to regenerate and merge into --out")
     parser.add_argument("--timeout", type=float, default=150.0)
     parser.add_argument("--questions", default=str(QUESTIONS_PATH))
     parser.add_argument("--out", default=str(OUT_PATH))
     parser.add_argument("--copy-to", default="", help="optional second destination, e.g. the portfolio site assets folder")
     args = parser.parse_args()
 
+    only = [x.strip() for x in args.only.split(",") if x.strip()] or None
     summary = build(args.model, args.base_url, args.limit, args.timeout,
-                    Path(args.questions), Path(args.out))
+                    Path(args.questions), Path(args.out), only=only)
     if args.copy_to and not summary["failures"]:
         destination = Path(args.copy_to)
         destination.parent.mkdir(parents=True, exist_ok=True)

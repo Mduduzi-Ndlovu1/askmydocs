@@ -309,6 +309,7 @@ def create_app(data_dir=None, llm=None, sample_docs_dir=None, load_samples: bool
             "auth_enabled": settings.auth_enabled,
             "auth_mode": "demo" if settings.demo_mode else ("api_key" if settings.auth_enabled else "open"),
             "demo_mode": settings.demo_mode,
+            "sales_mode": settings.sales_mode,
             "rate_limit_per_minute": settings.rate_limit_per_minute,
             "router": question_router.info(),
             "features": {"feedback": True, "audit": True, "metrics": True, "jev_router": True,
@@ -424,6 +425,7 @@ def create_app(data_dir=None, llm=None, sample_docs_dir=None, load_samples: bool
                 top_k=payload.top_k or settings.top_k,
                 documents=workspace.list_documents(),
                 router=question_router,
+                sales_fallback=settings.sales_mode,
             )
         except LLMError as exc:
             metrics.inc("llm.errors")

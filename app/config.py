@@ -111,6 +111,8 @@ class Settings:
     # public demo profile (read-only portfolio corpus)
     demo_mode: bool = False
     demo_docs_dir: Path = ROOT / "portfolio-docs"
+    # sales pivot: honest "not covered" + documented strengths + contact instead of bare refusal
+    sales_mode: bool = False
     # housekeeping
     audit_max_bytes: int = 5 * 1024 * 1024
 
@@ -148,6 +150,7 @@ class Settings:
             typesafe_api_key=(os.getenv("TYPESAFE_API_KEY") or "").strip() or None,
             demo_mode=_env_bool("ASKMYDOCS_DEMO_MODE", False),
             demo_docs_dir=Path(os.getenv("ASKMYDOCS_DEMO_DOCS", str(ROOT / "portfolio-docs"))),
+            sales_mode=_env_bool("ASKMYDOCS_SALES_MODE", False),
         )
 
     # ------------------------------------------------------------------ helpers

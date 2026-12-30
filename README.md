@@ -3,11 +3,11 @@
 [![CI](https://github.com/Mduduzi-Ndlovu1/askmydocs/actions/workflows/ci.yml/badge.svg)](https://github.com/Mduduzi-Ndlovu1/askmydocs/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0f6b5c?style=flat-square)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/pytest-168%20passed-0f6b5c?style=flat-square)](#tests)
+[![Tests](https://img.shields.io/badge/pytest-178%20passed-0f6b5c?style=flat-square)](#tests)
 [![Enterprise E2E](https://img.shields.io/badge/enterprise%20E2E-62%20checks-0f6b5c?style=flat-square)](#tests)
 [![Portfolio](https://img.shields.io/badge/portfolio-mduduzi--ndlovu1.github.io-12201d?style=flat-square)](https://mduduzi-ndlovu1.github.io/)
 
-**Portfolio project by [Mduduzi Ndlovu](https://mduduzi-ndlovu1.github.io/)** · [Portfolio assistant](docs/PORTFOLIO-ASSISTANT.md) · [Case study](docs/CASE-STUDY.md) · [Demo video](docs/demo/askmydocs-demo.mp4) · [Evaluation report](docs/EVAL-REPORT.md) · [Enterprise guide](docs/ENTERPRISE.md)
+**Portfolio project by [Mduduzi Ndlovu](https://mduduzi-ndlovu1.github.io/)** · [Portfolio assistant](docs/PORTFOLIO-ASSISTANT.md) · [Sales playbook](docs/SALES-PLAYBOOK.md) · [Case study](docs/CASE-STUDY.md) · [Demo video](docs/demo/askmydocs-demo.mp4) · [Evaluation report](docs/EVAL-REPORT.md) · [Enterprise guide](docs/ENTERPRISE.md)
 
 AskMyDocs answers questions **strictly from documents you give it**. It is a complete,
 locally-runnable Applied-AI product (v1.1.0): a retrieval-augmented generation (RAG) web
@@ -52,14 +52,15 @@ machine; TypeSafe is optional and, when enabled, receives only the question text
   only from environment variables (or a git-ignored `.env` loaded at startup); no
   credentials in source code or git history, guarded by `tests/test_secret_hygiene.py`.
 - **"Ask my portfolio" + public demo profile** — this repo powers the interactive assistant
-  on the portfolio site: 31 recruiter questions precomputed with the real pipeline over the
+  on the portfolio site: 38 recruiter questions (including why-hire, strengths, Go, financial systems and other sales/objection questions) precomputed with the real pipeline over the
   public `portfolio-docs/` corpus (Mode A, static GitHub Pages), plus a read-only hosted
   demo profile (`ASKMYDOCS_DEMO_MODE=true`) that lets the widget switch to live answers
   (Mode B) with one config line. See [`docs/PORTFOLIO-ASSISTANT.md`](docs/PORTFOLIO-ASSISTANT.md).
 - **Evaluation & tests** — 36-case golden set with deterministic scoring on two local
-  models; 37 labelled router cases; **168 pytest tests**; **17-check dev Playwright E2E**;
+  models; 37 labelled router cases; **178 pytest tests**; **17-check dev Playwright E2E**;
   **62-check enterprise Playwright + HTTP E2E** that boots production-configured servers;
-  a static **"Ask my portfolio" widget E2E** and a **live demo-mode E2E**.
+  a **17-check "Ask my portfolio" widget E2E** and a **27-check live demo-mode E2E**.
+- **Sales mode for the portfolio assistant** — `ASKMYDOCS_SALES_MODE=true` gives direct answers a warm, honest portfolio framing and turns uncovered questions ("Is he good at Go?", "financial systems?", "Why hire him?") into an honest "not covered" + documented strengths + email invitation instead of a bare refusal. See [`docs/SALES-PLAYBOOK.md`](docs/SALES-PLAYBOOK.md).
 
 See [`docs/ENTERPRISE.md`](docs/ENTERPRISE.md) for the full control matrix, configuration
 reference, privacy model, runbook, jev details and verification matrix,
@@ -215,6 +216,7 @@ Public read-only demo profile (portfolio assistant, Mode B — visitor routes ne
 ```powershell
 $env:ASKMYDOCS_ENV = "production"
 $env:ASKMYDOCS_DEMO_MODE = "true"
+$env:ASKMYDOCS_SALES_MODE = "true"                       # portfolio framing + honest sales pivot
 $env:ASKMYDOCS_ADMIN_KEY = "<long-random-admin-key>"      # protects /api/metrics and /api/audit
 $env:ASKMYDOCS_CORS_ORIGINS = "https://mduduzi-ndlovu1.github.io"
 $env:ASKMYDOCS_RATE_LIMIT_PER_MINUTE = "6"
@@ -248,7 +250,7 @@ docker compose exec ollama ollama pull qwen3:4b-instruct
 ### Tests
 
 ```powershell
-pytest -q                              # 168 unit/API/router/enterprise/demo/portfolio/secret-hygiene tests (stub LLM, ~4 s)
+pytest -q                              # 178 unit/API/router/enterprise/demo/sales/portfolio/secret-hygiene tests (stub LLM, ~4 s)
 python -m evals.router_eval            # 37 labelled router cases (local fallback)
 python scripts/build_portfolio_qa.py   # rebuild precomputed "Ask my portfolio" answers (needs Ollama qwen3)
 node e2e/e2e.mjs                       # 17-check dev browser E2E (server on :8010 + real qwen3)
@@ -335,18 +337,18 @@ askmydocs/
 │  ├─ metrics.py       deterministic scoring + summarisation
 │  ├─ run.py           runs models, writes EVAL-REPORT.md + CSV/JSON
 │  ├─ router_eval.py   labelled jev router evaluation (local / typesafe)
-│  ├─ portfolio/       questions.json (31 recruiter questions) + portfolio_qa.json (precomputed answers)
+│  ├─ portfolio/       questions.json (38 recruiter questions) + portfolio_qa.json (precomputed answers)
 │  └─ results/         per-model QA results, router results
 ├─ portfolio-docs/     8 public portfolio documents (redacted CV, profile, AskMyDocs deep dives, FAQ)
 ├─ sample-docs/        7-document NovaDesk knowledge base (incl. an injection trap)
-├─ tests/              168 pytest tests (enterprise, jev router, demo profile, portfolio corpus/Q&A, secret hygiene, real-PDF, …)
+├─ tests/              178 pytest tests (enterprise, jev router, demo profile, sales mode, portfolio corpus/Q&A, secret hygiene, real-PDF, …)
 ├─ e2e/
 │  ├─ e2e.mjs          17-check dev browser E2E
 │  ├─ enterprise-e2e.mjs  62-check production/enterprise E2E (spawns its own servers)
 │  ├─ portfolio-widget-e2e.mjs  Mode A "Ask my portfolio" widget E2E (static site, no model)
 │  ├─ demo-mode-e2e.mjs        Mode B demo profile + live widget hook E2E (real qwen3)
 │  └─ demo.mjs         Playwright portfolio demo recorder (cursor + subtitles -> WebM)
-├─ docs/               PORTFOLIO-ASSISTANT.md · ENTERPRISE.md · PRODUCTION-READINESS-REPORT.md · EVAL-REPORT.md · CASE-STUDY.md
+├─ docs/               PORTFOLIO-ASSISTANT.md · SALES-PLAYBOOK.md · ENTERPRISE.md · PRODUCTION-READINESS-REPORT.md · EVAL-REPORT.md · CASE-STUDY.md
 │  ├─ screenshots/     15 full-resolution screenshots
 │  └─ demo/            askmydocs-demo.mp4 · askmydocs-demo.gif · poster · README
 ├─ scripts/run.ps1     local launcher

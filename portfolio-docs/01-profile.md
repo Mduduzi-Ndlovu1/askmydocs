@@ -16,6 +16,9 @@ Mduduzi Ndlovu is a full-stack engineer based in Durban, KwaZulu-Natal, South Af
 ## Career focus
 Mduduzi is open to **Full-Stack Engineer** and **Applied AI Engineer** roles. His strengths are end-to-end product delivery, automated testing, CI/CD, and building AI features that are evaluated and safe to put in front of users.
 
+## Why hire Mduduzi
+Mduduzi is a full-stack engineer who ships production software end to end and applies AI with engineering rigour. With 2+ years of professional delivery experience (TouchFoundry, WebStreams, freelance), he builds React, Next.js, TypeScript and Node.js platforms and Python/FastAPI AI services. His AskMyDocs project proves he can design, test, secure and evaluate an applied-AI product: 150+ tests, a 62-check enterprise E2E suite, a jev/TypeSafe router and 97.2% accuracy on its golden set. Best fit: Full-Stack Engineer or Applied AI Engineer roles — remote, or in Gauteng after relocation, with one month's notice.
+
 ## Contact
 - Email: Mduduzindlovu02@gmail.com
 - LinkedIn: linkedin.com/in/mduduzi-ndlovu

@@ -37,7 +37,7 @@ observability, privacy model, jev router and the verification matrix for AskMyDo
 | Container | Non-root user (uid 1001), slim base, healthcheck, production env default; `docker-compose.yml` with Ollama service | `Dockerfile`, `docker-compose.yml` |
 | Secrets | Credentials only from env (or auto-loaded, git-ignored `.env`); no literals in code/history; guarded by `tests/test_secret_hygiene.py` | `app/config.py`, `tests/test_secret_hygiene.py` |
 | Public demo profile | `ASKMYDOCS_DEMO_MODE=true`: read-only portfolio corpus, public per-IP rate-limited visitor routes, `403` mutations, admin key required in production | `app/main.py`, `app/config.py` |
-| CI | Pytest (168 tests), router evaluation (37 labelled cases), `jev check` on the router page | `.github/workflows/ci.yml` |
+| CI | Pytest (178 tests), router evaluation (37 labelled cases), `jev check` on the router page | `.github/workflows/ci.yml` |
 
 ---
 
@@ -102,6 +102,7 @@ development; production mode enforces API keys.
 | `ASKMYDOCS_CORS_ORIGINS` | *(empty)* | Comma-separated allowed origins |
 | `ASKMYDOCS_DEMO_MODE` | `false` | Public read-only demo profile (portfolio assistant, Mode B) |
 | `ASKMYDOCS_TRUST_PROXY_HEADERS` | `false` | Trust `CF-Connecting-IP` / `X-Forwarded-For` for per-visitor rate limiting and access logs (enable only behind a trusted tunnel/proxy) |
+| `ASKMYDOCS_SALES_MODE` | `false` | Sales pivot for the portfolio assistant: honest "not covered" + documented strengths + contact instead of bare refusal; unused by generic deployments |
 | `ASKMYDOCS_DEMO_DOCS` | `./portfolio-docs` | Corpus served by the demo profile (re-ingested on startup) |
 | `ASKMYDOCS_JEV_ENABLED` | `true` | Use the jev router page (falls back to local rules) |
 | `ASKMYDOCS_JEV_PAGE` | `app/jev/router.jev` | Sketch page path |
@@ -336,7 +337,8 @@ curl http://127.0.0.1:8010/api/health
 
 | Suite | Command | Result |
 |---|---|---|
-| Unit / API / router / enterprise / demo-profile / portfolio / secret-hygiene tests (stub LLM) | `pytest -q` | **168 passed** |
+| Unit / API / router / enterprise / demo-profile / portfolio / sales-mode / secret-hygiene tests (stub LLM) | `pytest -q` | **178 passed** |
+| Sales mode (pivot, portfolio framing, deterministic pitch, injection still blocked) | `pytest -q tests/test_sales_mode.py` | **10 passed** |
 | jev router labelled evaluation (local fallback) | `python -m evals.router_eval` | **37/37 (100%)** |
 | `jev` page parse check | `jev check app/jev/router.jev` | `2 questions: is_prompt_injection (noul), intent (choice)` |
 | Browser E2E — dev mode + real qwen3 | `node e2e/e2e.mjs` | **17/17 checks passed** |

@@ -183,6 +183,16 @@ try {
     /35\s*(\/|of)\s*36|97\.2/.test(a7.text) && a7.citations.some((c) => /05-askmydocs-evaluation\.md|03-askmydocs-overview\.md/.test(c)),
     `${a7.text.slice(0, 100)} · ${a7.citations.join(" | ")}`);
 
+  // 7b. Sales questions (new corpus): 'why hire' chip + free-text financial systems
+  const a8 = await askViaChip("Why should we hire Mduduzi?");
+  check("chip answer: why-hire pitch cites experience and AskMyDocs",
+    !a8.refused && /experience|full-stack/i.test(a8.text) && a8.citations.some((c) => /07-faq\.md|01-profile\.md/.test(c)),
+    `${a8.text.slice(0, 90)} · ${a8.citations.join(" | ")}`);
+  const a9 = await askViaInput("Whats his experience in financial systems");
+  check("free text: financial-systems question matches the payments answer with citation",
+    !a9.refused && /payment|webstreams|fintech/i.test(a9.text) && a9.citations.some((c) => /07-faq\.md|02-cv-public\.md/.test(c)),
+    `${a9.text.slice(0, 90)} · ${a9.citations.join(" | ")}`);
+
   check("widget: no console or page errors", errors.length === 0, errors.join(" || ").slice(0, 160));
 
   // Mobile layout sanity

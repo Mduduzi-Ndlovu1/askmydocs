@@ -233,6 +233,7 @@ function renderAssistant(result, question) {
 
   const tags = [];
   if (result.meta) tags.push(`<span class="tag grounded">${esc(META_LABELS[result.meta_kind] || "Guide")}</span>`);
+  if (result.sales_pivot && !result.grounded) tags.push(`<span class="tag grounded">Pitch</span>`);
   if (result.flagged) tags.push(`<span class="tag blocked">Guardrail · ${esc(result.injection_flag || "blocked")}</span>`);
   else if (result.refused) tags.push(`<span class="tag refused">Refused</span>`);
   else if (result.grounded) tags.push(`<span class="tag grounded">Grounded</span>`);

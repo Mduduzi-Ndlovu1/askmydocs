@@ -131,6 +131,7 @@ if (-not $PSBoundParameters.ContainsKey("RateLimit") -and $Provider -eq "ssh") {
 $env:ASKMYDOCS_ENV = "production"
 $env:ASKMYDOCS_DEMO_MODE = "true"
 $env:ASKMYDOCS_DEMO_DOCS = Join-Path $root "portfolio-docs"
+$env:ASKMYDOCS_SALES_MODE = "true"
 $env:ASKMYDOCS_ADMIN_KEY = $adminKey
 $env:ASKMYDOCS_API_KEYS = ""
 $env:ASKMYDOCS_CORS_ORIGINS = "https://mduduzi-ndlovu1.github.io,http://127.0.0.1:8020,http://127.0.0.1:8021"
