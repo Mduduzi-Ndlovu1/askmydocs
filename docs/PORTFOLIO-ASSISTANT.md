@@ -402,9 +402,13 @@ eval") so test-count changes don't make the video stale.
 | Widget layout check (desktop + mobile, no overflow, zero console errors) | included in both E2E scripts | passed |
 
 The live Mode B E2E and the demo profile were developed and verified locally against the
-real `qwen3:4b-instruct` model; **no public demo backend has been deployed yet** — that is
-the one remaining step for Mode B, and it only requires the hosting decision in §7 and the
-one-line config flip in §8.2.
+real `qwen3:4b-instruct` model. **Mode B is now live through the PC tunnel described in
+§7.0**: `liveApiUrl` in `portfolio-site/assets/portfolio-config.js` points at the active
+tunnel, and live questions were verified end-to-end from GitHub Pages → HTTPS tunnel →
+the PC demo backend → qwen3 (cited answers, `live · qwen3:4b-instruct` metadata, 👍
+feedback). The tunnel URL is ephemeral: re-run `scripts/live-demo.ps1 -Publish` after a
+PC/tunnel restart, or move to permanent hosting (§7.1–7.2) for a stable URL. If the tunnel
+is offline the widget automatically falls back to the precomputed Mode A answers.
 
 ---
 
