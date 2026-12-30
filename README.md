@@ -231,6 +231,12 @@ this read-only demo profile plus an HTTPS tunnel (Cloudflare quick tunnel, with 
 fallback), verifies it publicly, and points the portfolio widget at it; `.\scripts\stop-live-demo.ps1 -ResetSite`
 returns the site to precomputed answers. Runbook: [`docs/PORTFOLIO-ASSISTANT.md`](docs/PORTFOLIO-ASSISTANT.md) §7.0.
 
+Install it once with `.\scripts\install-live-watchdog.ps1`: two per-user Scheduled Tasks keep the PC-hosted
+demo alive automatically — the watchdog checks every 45 s, restarts the backend/tunnel on failure, republishes
+the new URL, renews `localhost.run` tunnels after 6 h, and starts at logon after a PC restart (log-in required).
+Log: `data/live-demo/watchdog.log`. `.\scripts\stop-live-demo.ps1` stops everything and disables auto-restart;
+`.\scripts\install-live-watchdog.ps1` re-enables it (`-Uninstall` removes the tasks).
+
 Docker Compose (recipe; not built locally because Docker was unavailable):
 
 ```bash
@@ -348,6 +354,8 @@ askmydocs/
 ├─ scripts/build_portfolio_qa.py  rebuilds the precomputed "Ask my portfolio" answers
 ├─ scripts/live-demo.ps1          PC-as-backend live demo: demo profile + HTTPS tunnel (+ -Publish to flip liveApiUrl)
 ├─ scripts/stop-live-demo.ps1     stops the live demo (add -ResetSite to revert the site to Mode A)
+├─ scripts/live-demo-watchdog.ps1     auto-reconnect watchdog (local+public health checks, repair, republish, renew)
+├─ scripts/install-live-watchdog.ps1  registers per-user Scheduled Tasks (at logon + every 5 min safety net)
 ├─ Dockerfile          non-root hardened image (untested: Docker absent in build env)
 ├─ docker-compose.yml  askmydocs + Ollama stack (untested)
 ├─ .env.example        documented configuration template (secrets default to empty)

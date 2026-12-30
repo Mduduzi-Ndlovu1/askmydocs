@@ -4,45 +4,47 @@
 #   1. Ensures Ollama is running (starts it CPU-only with OLLAMA_VULKAN=0 if needed).
 #   2. Starts AskMyDocs in read-only PUBLIC DEMO mode on 127.0.0.1:<Port> with:
 #        - corpus = portfolio-docs/ (re-ingested on start)
-#        - visitor routes public + per-IP rate limited (6/min default, real IPs via the tunnel)
+#        - visitor routes public + rate limited (real visitor IPs via Cloudflare tunnel)
 #        - uploads / delete / reset disabled (403)
-#        - admin key generated and stored in data/live-demo/admin.key (for /api/metrics + /api/audit)
-#   3. Downloads Cloudflare's cloudflared.exe into tools/ if missing and opens a free
-#      HTTPS quick tunnel (no Cloudflare account needed): https://<random>.trycloudflare.com
-#      -> your PC. No router ports are opened; only AskMyDocs is exposed (never Ollama).
-#   4. Prints the public URL. With -Publish it also updates
-#      ../portfolio-site/assets/portfolio-config.js (liveApiUrl) and commits + pushes the
-#      portfolio site so GitHub Pages calls your PC. Without -Publish, paste the URL into
-#      liveApiUrl yourself.
+#        - admin key stored in data/live-demo/admin.key (for /api/metrics + /api/audit)
+#   3. Opens an HTTPS tunnel to your PC:
+#        - Cloudflare quick tunnel first (cloudflared, per-visitor rate-limit buckets),
+#        - automatic fallback to a localhost.run SSH tunnel (no account; shared bucket).
+#      Only AskMyDocs is exposed (never Ollama); no router ports are opened.
+#   4. Verifies the public URL answers /api/health BEFORE using it.
+#   5. Prints the public URL. With -Publish it updates ../portfolio-site/assets/portfolio-config.js
+#      (liveApiUrl) and commits + pushes so GitHub Pages calls this PC.
 #
-# IMPORTANT: a quick-tunnel URL is temporary. Keep this PC awake while it is live; if the PC
-# sleeps/reboots or this process is stopped, the widget automatically falls back to the
-# precomputed Mode A answers. Re-run this script (with -Publish) to go live again.
-# For a permanent URL use a named Cloudflare Tunnel on your own domain or Tailscale Funnel
-# (see docs/PORTFOLIO-ASSISTANT.md section 7).
+# For hands-off operation use scripts/install-live-watchdog.ps1 (auto-reconnect on tunnel
+# drop / PC restart). A quick-tunnel URL is temporary; the watchdog reconnects and
+# republishes a fresh URL automatically.
 #
 # Usage:
 #   .\scripts\live-demo.ps1                      # start demo backend + tunnel (auto provider), print URL
 #   .\scripts\live-demo.ps1 -Publish             # also point the live GitHub Pages widget at this PC
 #   .\scripts\live-demo.ps1 -Provider ssh        # force the localhost.run SSH tunnel (no account)
 #   .\scripts\live-demo.ps1 -NoTunnel            # local demo backend only (no tunnel)
-#   .\scripts\stop-live-demo.ps1                 # stop everything (add -ResetSite to revert the site to Mode A)
+#   .\scripts\live-demo.ps1 -PublishOnly         # push the already-recorded working URL to the site
+#   .\scripts\stop-live-demo.ps1                 # stop everything (disables the watchdog too)
 param(
     [int]$Port = 8013,
     [int]$RateLimit = 10,
     [ValidateSet("auto", "cloudflared", "ssh")]
     [string]$Provider = "auto",
     [switch]$Publish,
+    [switch]$PublishOnly,
     [switch]$NoTunnel
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $site = Join-Path (Split-Path -Parent $root) "portfolio-site"
+$siteConfig = Join-Path $site "assets\portfolio-config.js"
 $dataDir = Join-Path $root "data\live-demo"
 $logDir = Join-Path $dataDir "logs"
 $toolsDir = Join-Path $root "tools"
 $pidFile = Join-Path $dataDir "pids.json"
 $urlFile = Join-Path $dataDir "tunnel-url.txt"
+$providerFile = Join-Path $dataDir "provider.txt"
 $adminKeyFile = Join-Path $dataDir "admin.key"
 New-Item -ItemType Directory -Force -Path $dataDir, $logDir, $toolsDir | Out-Null
 Set-Location $root
@@ -58,11 +60,49 @@ function Test-Url([string]$Url, [int]$TimeoutSec = 3) {
     } catch { return $false }
 }
 
+function Publish-LiveUrl([string]$PublicUrl) {
+    if (-not $PublicUrl) { return $false }
+    if (-not (Test-Path $siteConfig)) { Write-Host "portfolio-config.js not found at $siteConfig" -ForegroundColor Yellow; return $false }
+    $config = Get-Content $siteConfig -Raw
+    # Anchored to the actual config assignment (not the comment examples).
+    $replacement = '${1}liveApiUrl: "' + $PublicUrl + '"'
+    $updated = [regex]::Replace($config, '(?m)^(\s*)liveApiUrl:\s*"[^"]*"', $replacement)
+    if ($updated -eq $config) { return $true }  # already pointing at this URL
+    Set-Content -Path $siteConfig -Value $updated -Encoding utf8 -NoNewline
+    Push-Location $site
+    try {
+        $previousPref = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
+        $env:GIT_TERMINAL_PROMPT = "0"
+        git add assets/portfolio-config.js 2>$null | Out-Null
+        git commit -q -m "chore: live AskMyDocs backend via PC tunnel ($PublicUrl)" 2>$null | Out-Null
+        git push origin main 2>$null | Out-Null
+        $pushExit = $LASTEXITCODE
+        $ErrorActionPreference = $previousPref
+        if ($pushExit -eq 0) {
+            Write-Host "Published liveApiUrl to portfolio-site and pushed (GitHub Pages redeploys in ~30-60 s)." -ForegroundColor Green
+            return $true
+        }
+        Write-Host "Updated portfolio-config.js locally but git push failed (exit $pushExit). Push manually." -ForegroundColor Yellow
+        return $false
+    } finally { Pop-Location }
+}
+
+if ($PublishOnly) {
+    $u = ""
+    if (Test-Path $pidFile) { try { $u = (Get-Content $pidFile -Raw | ConvertFrom-Json).publicUrl } catch { } }
+    if (-not $u -and (Test-Path $urlFile)) { $u = (Get-Content $urlFile -Raw).Trim() }
+    if (-not $u) { Write-Host "No live URL recorded (pids.json / tunnel-url.txt)."; exit 1 }
+    if (-not (Test-Url "$u/api/health" 10)) { Write-Host "Recorded URL is not reachable: $u"; exit 1 }
+    if (Publish-LiveUrl $u) { exit 0 } else { exit 1 }
+}
+
 # ---------------------------------------------------------------- stop a previous live-demo run
+# -KeepWatchdog: never stop or disable the watchdog from here (it may be our caller).
 $stopScript = Join-Path $PSScriptRoot "stop-live-demo.ps1"
 if (Test-Path $pidFile) {
     Write-Host "Stopping previous live-demo processes..." -ForegroundColor DarkGray
-    & $stopScript | Out-Null
+    & $stopScript -KeepWatchdog | Out-Null
 }
 
 # ---------------------------------------------------------------- Ollama
@@ -218,6 +258,7 @@ if (-not $NoTunnel) {
         throw "No reachable tunnel URL. Try -Provider ssh, or use a named Cloudflare Tunnel / Tailscale Funnel (see docs/PORTFOLIO-ASSISTANT.md)."
     }
     Set-Content -Path $urlFile -Value $publicUrl -Encoding ascii
+    Set-Content -Path $providerFile -Value $providerUsed -Encoding ascii
 }
 
 @{
@@ -240,30 +281,7 @@ if (-not $publicUrl) { Write-Host "  (no tunnel started: -NoTunnel)" }
 # ---------------------------------------------------------------- optional: publish URL to the portfolio site
 if ($Publish) {
     if (-not $publicUrl) { throw "-Publish requires a tunnel URL (remove -NoTunnel)." }
-    $configPath = Join-Path $site "assets\portfolio-config.js"
-    if (-not (Test-Path $configPath)) { throw "portfolio-config.js not found at $configPath" }
-    $config = Get-Content $configPath -Raw
-    # Anchored to the actual config assignment (not the comment examples).
-    $replacement = '${1}liveApiUrl: "' + $publicUrl + '"'
-    $updated = [regex]::Replace($config, '(?m)^(\s*)liveApiUrl:\s*"[^"]*"', $replacement)
-    if ($updated -eq $config) { throw "Could not update liveApiUrl in portfolio-config.js" }
-    Set-Content -Path $configPath -Value $updated -Encoding utf8 -NoNewline
-    Push-Location $site
-    try {
-        $previousPref = $ErrorActionPreference
-        $ErrorActionPreference = "Continue"
-        $env:GIT_TERMINAL_PROMPT = "0"
-        git add assets/portfolio-config.js 2>$null | Out-Null
-        git commit -q -m "chore: live AskMyDocs backend via PC tunnel ($publicUrl)" 2>$null | Out-Null
-        git push origin main 2>$null | Out-Null
-        $pushExit = $LASTEXITCODE
-        $ErrorActionPreference = $previousPref
-        if ($pushExit -eq 0) {
-            Write-Host "Published liveApiUrl to portfolio-site and pushed (GitHub Pages redeploys in ~30-60 s)." -ForegroundColor Green
-        } else {
-            Write-Host "Updated portfolio-config.js locally but git push failed (exit $pushExit). Push manually." -ForegroundColor Yellow
-        }
-    } finally { Pop-Location }
+    if (-not (Publish-LiveUrl $publicUrl)) { throw "Publishing liveApiUrl to portfolio-site failed." }
 }
 elseif ($publicUrl) {
     Write-Host ""

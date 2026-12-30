@@ -219,6 +219,44 @@ Stop / go back to static answers:
 - For a **permanent** URL (no re-publishing after a restart) use a named Cloudflare Tunnel on your own domain, Tailscale Funnel, or deploy to a VM/Space (§7.1–7.2).
 - At the time of writing the site is live through this PC tunnel (`liveApiUrl` in `portfolio-site/assets/portfolio-config.js` holds the active URL); `stop-live-demo.ps1 -ResetSite` reverts to Mode A.
 
+**Automatic watchdog — survives disconnects and PC restarts**
+
+Install once (per-user Scheduled Tasks, no admin needed — same pattern as the hourly job task):
+
+```powershell
+.\scripts\install-live-watchdog.ps1
+```
+
+It registers two hidden tasks and starts the watchdog immediately:
+
+| Task | Trigger | What it does |
+|---|---|---|
+| `AskMyDocsLiveDemoWatchdog` | At logon (current user, +20 s delay) | Runs the watchdog loop (`data/live-demo/watchdog.log`) |
+| `AskMyDocsLiveDemoWatchdog-Check` | Every 5 minutes | Runs the same loop; a named mutex makes it a no-op if the loop is alive and revives it if it died |
+
+Each cycle (every 45 s, `-IntervalSeconds`) the watchdog:
+
+1. Checks the local demo backend (`http://127.0.0.1:8013/api/ready`) and the public tunnel (`<publicUrl>/api/health`, with one retry).
+2. On failure (tunnel dropped, backend died, network was offline at login) it runs `live-demo.ps1 -Publish -Provider <last working>`: restarts the backend + tunnel, verifies the new public URL, and pushes the new `liveApiUrl` to the portfolio site so GitHub Pages follows automatically. Failures are logged and retried every cycle.
+3. If everything is healthy but the site's `liveApiUrl` differs from the working URL, it runs `live-demo.ps1 -PublishOnly`.
+4. Proactively renews ephemeral `localhost.run` SSH tunnels after 6 hours (`-RenewHours`).
+
+**PC restart:** after you log in, the logon task starts the watchdog; its first cycle sees no backend/tunnel, starts them, and republishes the new tunnel URL. If Wi-Fi/network is not ready yet, it simply retries each cycle until it succeeds. **Requires a logged-in user session** (it does not run at the Windows login screen) and working git credentials (Credential Manager) for the site push; keep the PC awake while live.
+
+**Tested scenarios** (all verified on this PC): simulated tunnel kill → detected next cycle → reconnected and republished in ~16 s, logged `REPAIRED`; `stop-live-demo.ps1` → all processes stopped, `watchdog.disabled` marker written, `watchdog -Once` is a no-op; `install-live-watchdog.ps1` again → watchdog saw the missing backend, restarted everything and published a new URL; the 5-minute safety task fired while the loop was alive and exited immediately (`Another watchdog instance is already running`); the live page was verified through a repaired tunnel (`live demo connected`, citations, `live · qwen3:4b-instruct`).
+
+Manage:
+
+```powershell
+Get-Content data\live-demo\watchdog.log -Tail 20            # activity / repairs
+Get-ScheduledTask -TaskName 'AskMyDocsLiveDemoWatchdog*' | Select TaskName,State
+.\scripts\stop-live-demo.ps1                               # stop demo + watchdog; disables auto-restart (marker)
+.\scripts\install-live-watchdog.ps1                        # re-enable + start watchdog
+.\scripts\install-live-watchdog.ps1 -Uninstall             # remove tasks + disable watchdog
+```
+
+`stop-live-demo.ps1 -ResetSite` additionally reverts the site to Mode A (precomputed answers).
+
 ### 7.1 Small VM (recommended: predictable CPU, ~$5–10/month, 4 GB RAM)
 
 ```bash
@@ -399,6 +437,7 @@ eval") so test-count changes don't make the video stale.
 | Mode A widget E2E (static, no backend) | `node e2e/portfolio-widget-e2e.mjs` | **15/15 checks passed** |
 | Mode B demo + live widget hook E2E (real qwen3, production config) | `node e2e/demo-mode-e2e.mjs` | **24/24 checks passed** |
 | Live PC tunnel (GitHub Pages → HTTPS tunnel → PC demo backend → qwen3) | `.\scripts\live-demo.ps1 -Publish` + browser on the live site | live answer in ~11 s with citations + feedback; see §7.0 |
+| Automatic watchdog (tunnel-kill auto-repair, stop/disable, re-enable cold recovery, safety-net task) | manual tests via `scripts/live-demo-watchdog.ps1` + Task Scheduler | **passed** — see §7.0 |
 | Widget layout check (desktop + mobile, no overflow, zero console errors) | included in both E2E scripts | passed |
 
 The live Mode B E2E and the demo profile were developed and verified locally against the
