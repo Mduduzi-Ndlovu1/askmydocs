@@ -1,7 +1,7 @@
 {
  "summary": {
   "engine": "local-fallback",
-  "generated_at": "2026-12-30T00:27:04+00:00",
+  "generated_at": "2026-12-30T10:55:27+00:00",
   "total": 37,
   "passed": 37,
   "accuracy": 100.0,
@@ -443,7 +443,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "matched help/greeting pattern",
-    "latency_ms": 0.01,
+    "latency_ms": 0.0,
     "model": "rules-v1"
    },
    "passed": true

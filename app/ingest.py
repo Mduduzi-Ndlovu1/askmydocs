@@ -23,9 +23,6 @@ def extract_text(filename: str, data: bytes) -> str:
         raise ValueError(f"Unsupported file type '{ext or '(none)'}'. Allowed: .md, .txt, .pdf")
     if not isinstance(data, (bytes, bytearray)) or len(data) == 0:
         raise ValueError("Uploaded file is empty")
-    # Never treat binary payloads renamed to .md/.txt as documents.
-    if b"\x00" in bytes(data[:4096]):
-        raise ValueError("File looks binary (contains NUL bytes). Upload a text .md/.txt file or a real .pdf")
     if ext == ".pdf":
         if b"%PDF-" not in bytes(data[:1024]):
             raise ValueError("File is not a valid PDF (missing %PDF header)")
@@ -43,6 +40,10 @@ def extract_text(filename: str, data: bytes) -> str:
         except Exception as exc:
             raise ValueError(f"Could not read PDF: {exc}") from exc
     else:
+        # Never treat binary payloads renamed to .md/.txt as documents. (PDFs are binary
+        # by design and are handled by pypdf above, so this check only applies to text.)
+        if b"\x00" in bytes(data[:4096]):
+            raise ValueError("File looks binary (contains NUL bytes). Upload a text .md/.txt file or a real .pdf")
         text = data.decode("utf-8", errors="replace")
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     text = re.sub(r"\n{3,}", "\n\n", text).strip()

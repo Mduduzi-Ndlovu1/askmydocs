@@ -8,6 +8,29 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def load_env_file(path=None, override: bool = False) -> bool:
+    """Load ``KEY=VALUE`` pairs from a ``.env`` file into ``os.environ``.
+
+    Real environment variables win by default (``override=False``), so process,
+    container and CI secrets are never replaced by a local file. Returns True when the
+    file existed and was loaded. Credentials belong in the environment (or this
+    git-ignored ``.env`` file) — never in source code.
+    """
+    env_path = Path(path) if path is not None else ROOT / ".env"
+    if not env_path.is_file():
+        return False
+    try:
+        from dotenv import load_dotenv
+    except ImportError:  # pragma: no cover - python-dotenv is pinned in requirements.txt
+        return False
+    load_dotenv(env_path, override=override)
+    return True
+
+
+# Load a local, git-ignored .env at import time (if present); real env vars take precedence.
+load_env_file()
+
+
 def _env_int(name: str, default: int) -> int:
     raw = (os.getenv(name) or "").strip()
     try:

@@ -170,7 +170,7 @@ def create_app(data_dir=None, llm=None, sample_docs_dir=None, load_samples: bool
         openapi_tags=OPENAPI_TAGS,
         lifespan=lifespan,
         contact={"name": "AskMyDocs"},
-        license_info={"name": "Proprietary — internal enterprise deployment"},
+        license_info={"name": "MIT License", "url": "https://opensource.org/licenses/MIT"},
     )
     app.state.settings = settings
     app.state.workspace = workspace
@@ -479,6 +479,7 @@ def create_app(data_dir=None, llm=None, sample_docs_dir=None, load_samples: bool
         schema = get_openapi(
             title=app.title, version=app.version, description=app.description,
             routes=app.routes, tags=OPENAPI_TAGS,
+            contact=app.contact, license_info=app.license_info,
         )
         components = schema.setdefault("components", {})
         components.setdefault("securitySchemes", {}).update({

@@ -35,7 +35,8 @@ observability, privacy model, jev router and the verification matrix for AskMyDo
 | Question router | jev (TypeSafe System One) sketch page `app/jev/router.jev`; TypeSafe CLI backend when `TYPESAFE_API_KEY` + `jev` CLI present, deterministic local fallback otherwise | `app/jev_router.py` |
 | Prompt-injection defence | Router verdict + regex guard (pre-LLM), untrusted-source system prompt, output guardrail for forbidden content | `app/jev_router.py`, `app/rag.py`, `app/guardrails.py` |
 | Container | Non-root user (uid 1001), slim base, healthcheck, production env default; `docker-compose.yml` with Ollama service | `Dockerfile`, `docker-compose.yml` |
-| CI | Pytest (138 tests), router evaluation (37 labelled cases), `jev check` on the router page | `.github/workflows/ci.yml` |
+| Secrets | Credentials only from env (or auto-loaded, git-ignored `.env`); no literals in code/history; guarded by `tests/test_secret_hygiene.py` | `app/config.py`, `tests/test_secret_hygiene.py` |
+| CI | Pytest (147 tests), router evaluation (37 labelled cases), `jev check` on the router page | `.github/workflows/ci.yml` |
 
 ---
 
@@ -331,7 +332,7 @@ curl http://127.0.0.1:8010/api/health
 
 | Suite | Command | Result |
 |---|---|---|
-| Unit / API / router / enterprise tests (stub LLM) | `pytest -q` | **138 passed** |
+| Unit / API / router / enterprise / secret-hygiene tests (stub LLM) | `pytest -q` | **147 passed** |
 | jev router labelled evaluation (local fallback) | `python -m evals.router_eval` | **37/37 (100%)** |
 | `jev` page parse check | `jev check app/jev/router.jev` | `2 questions: is_prompt_injection (noul), intent (choice)` |
 | Browser E2E — dev mode + real qwen3 | `node e2e/e2e.mjs` | **17/17 checks passed** |

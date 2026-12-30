@@ -12,7 +12,7 @@
 
 | # | Suite | Command | Result | Evidence |
 |---|---|---|---|---|
-| 1 | Unit, API, jev router, enterprise security/ops (stub LLM) | `pytest -q` | **138 passed** (4.7 s) | 72 + 66 dots, exit 0 |
+| 1 | Unit, API, jev router, enterprise security/ops, secret hygiene, PDF regression (stub LLM) | `pytest -q` | **147 passed** (~3.2 s) | exit 0 |
 | 2 | jev router labelled evaluation (local fallback) | `python -m evals.router_eval` | **37/37 (100%)** | `evals/results/router-eval-local-fallback.json` |
 | 3 | jev sketch page parse | `jev check app/jev/router.jev` | **2 questions** (`is_prompt_injection` noul, `intent` choice) | jev-repl 0.11.0 |
 | 4 | jev CLI JSON envelope round-trip (`--mock`, plumbing only) | `tests/test_jev_router.py::test_jev_cli_mock_roundtrip_shape_when_installed` | **passed** | simulated noise; not treated as judgement |

@@ -19,6 +19,42 @@ def test_extract_text_txt_and_validation():
         extract_text("broken.pdf", b"not a real pdf")
 
 
+def _minimal_pdf(text: str) -> bytes:
+    """Build a tiny valid single-page PDF containing binary bytes (NULs) like real PDFs."""
+    content = f"BT /F1 18 Tf 72 720 Td ({text}) Tj ET".encode("latin-1")
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>",
+        b"<< /Length " + str(len(content)).encode() + b" >>\nstream\n" + content + b"\nendstream",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ]
+    out = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3 \x00\x01\x02 binary comment\n")
+    offsets = []
+    for number, obj in enumerate(objects, start=1):
+        offsets.append(len(out))
+        out += f"{number} 0 obj\n".encode() + obj + b"\nendobj\n"
+    xref_pos = len(out)
+    out += f"xref\n0 {len(objects) + 1}\n".encode() + b"0000000000 65535 f \n"
+    for offset in offsets:
+        out += f"{offset:010d} 00000 n \n".encode()
+    out += f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF\n".encode()
+    return bytes(out)
+
+
+def test_extract_text_reads_real_text_pdf_with_binary_bytes():
+    data = _minimal_pdf("Hello AskMyDocs PDF")
+    assert b"\x00" in data[:4096], "fixture must contain NUL bytes like real PDFs"
+    text = extract_text("report.pdf", data)
+    assert "Hello AskMyDocs PDF" in text
+    assert chunk_text(text)
+
+
+def test_extract_text_rejects_broken_pdf_with_header():
+    with pytest.raises(ValueError, match="Could not read PDF"):
+        extract_text("broken.pdf", b"%PDF-1.4\nthis is not really a pdf")
+
+
 def test_chunk_text_sections_and_ordinals():
     text = "# Doc Title\n\n## First Section\nAlpha content here.\n\n## Second Section\nBeta content here."
     chunks = chunk_text(text)

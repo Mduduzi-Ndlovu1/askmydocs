@@ -267,6 +267,8 @@ def test_openapi_schema_documents_auth_and_endpoints(tmp_path):
     schema = client.get("/openapi.json").json()
     assert schema["info"]["title"] == "AskMyDocs"
     assert schema["info"]["version"] == __version__
+    assert schema["info"]["license"]["name"] == "MIT License"
+    assert schema["info"]["license"]["url"] == "https://opensource.org/licenses/MIT"
 
     schemes = schema["components"]["securitySchemes"]
     assert schemes["ApiKeyAuth"]["type"] == "apiKey" and schemes["ApiKeyAuth"]["in"] == "header"

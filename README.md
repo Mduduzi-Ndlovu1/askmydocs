@@ -1,5 +1,14 @@
 # AskMyDocs — enterprise grounded RAG assistant with citations, guardrails, jev routing & evaluation
 
+[![CI](https://github.com/Mduduzi-Ndlovu1/askmydocs/actions/workflows/ci.yml/badge.svg)](https://github.com/Mduduzi-Ndlovu1/askmydocs/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0f6b5c?style=flat-square)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square)](https://www.python.org/)
+[![Tests](https://img.shields.io/badge/pytest-147%20passed-0f6b5c?style=flat-square)](#tests)
+[![Enterprise E2E](https://img.shields.io/badge/enterprise%20E2E-62%20checks-0f6b5c?style=flat-square)](#tests)
+[![Portfolio](https://img.shields.io/badge/portfolio-mduduzi--ndlovu1.github.io-12201d?style=flat-square)](https://mduduzi-ndlovu1.github.io/)
+
+**Portfolio project by [Mduduzi Ndlovu](https://mduduzi-ndlovu1.github.io/)** · [Case study](docs/CASE-STUDY.md) · [Demo video](docs/demo/askmydocs-demo.mp4) · [Evaluation report](docs/EVAL-REPORT.md) · [Enterprise guide](docs/ENTERPRISE.md)
+
 AskMyDocs answers questions **strictly from documents you give it**. It is a complete,
 locally-runnable Applied-AI product (v1.1.0): a retrieval-augmented generation (RAG) web
 app, a **jev (TypeSafe System One) question router** with a deterministic local fallback,
@@ -36,17 +45,29 @@ machine; TypeSafe is optional and, when enabled, receives only the question text
 - **Layered guardrails** — router + regex prompt-injection block before retrieval,
   low-coverage refusal gate, untrusted-source system prompt, forbidden-output checks
   (system-prompt leaks and injected payloads such as the "NovaDesk is free forever" trap).
-- **Hardened ingestion** — `.md`, `.txt`, text `.pdf` (header check, 500-page cap, NUL-byte
-  binary rejection), path/control-character/length filename sanitisation, bounded upload
-  reads, document-count cap.
+- **Hardened ingestion** — `.md`, `.txt`, text `.pdf` (header check, 500-page cap; text files
+  reject NUL-byte binaries), path/control-character/length filename sanitisation, bounded
+  upload reads, document-count cap.
+- **Secrets stay in the environment** — API keys, admin key and `TYPESAFE_API_KEY` are read
+  only from environment variables (or a git-ignored `.env` loaded at startup); no
+  credentials in source code or git history, guarded by `tests/test_secret_hygiene.py`.
 - **Evaluation & tests** — 36-case golden set with deterministic scoring on two local
-  models; 37 labelled router cases; **138 pytest tests**; **17-check dev Playwright E2E**;
+  models; 37 labelled router cases; **147 pytest tests**; **17-check dev Playwright E2E**;
   **62-check enterprise Playwright + HTTP E2E** that boots production-configured servers.
 
 See [`docs/ENTERPRISE.md`](docs/ENTERPRISE.md) for the full control matrix, configuration
-reference, privacy model, runbook, jev details and verification matrix, and
-[`docs/PRODUCTION-READINESS-REPORT.md`](docs/PRODUCTION-READINESS-REPORT.md) for the
-test evidence and readiness checklist.
+reference, privacy model, runbook, jev details and verification matrix,
+[`docs/PRODUCTION-READINESS-REPORT.md`](docs/PRODUCTION-READINESS-REPORT.md) for the test
+evidence and readiness checklist, and [`SECURITY.md`](SECURITY.md) for the security policy.
+
+## Demo
+
+[![AskMyDocs demo — grounded answer with citation, feedback, jev guide route, injection block](docs/demo/askmydocs-demo.gif)](docs/demo/askmydocs-demo.mp4)
+
+*60-second walkthrough ([MP4, 1.3 MB](docs/demo/askmydocs-demo.mp4)): grounded `$49` answer
+with citation and 👍 feedback → jev-routed document list (no LLM call) → prompt injection
+blocked → refusal → upload a document and get a cited answer from it. Re-record with
+`node e2e/demo.mjs`.*
 
 ## Screenshots
 
@@ -162,9 +183,19 @@ Or run `.\scripts\run.ps1` (sets `OLLAMA_VULKAN=0`, starts Ollama if needed, lau
 Production-style local run:
 
 ```powershell
+# CLI arguments or environment variables — never put real keys in source code.
 $env:ASKMYDOCS_ENV = "production"
-$env:ASKMYDOCS_API_KEYS = "your-long-random-user-key"
-$env:ASKMYDOCS_ADMIN_KEY = "your-long-random-admin-key"
+$env:ASKMYDOCS_API_KEYS = "<long-random-user-key>"
+$env:ASKMYDOCS_ADMIN_KEY = "<long-random-admin-key>"
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8010
+```
+
+Or copy `.env.example` to `.env` (git-ignored) and put the keys there — AskMyDocs loads
+`.env` automatically at startup, and real environment variables always take precedence:
+
+```powershell
+Copy-Item .env.example .env
+# edit .env: ASKMYDOCS_API_KEYS=..., ASKMYDOCS_ADMIN_KEY=...
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8010
 ```
 
@@ -179,10 +210,11 @@ docker compose exec ollama ollama pull qwen3:4b-instruct
 ### Tests
 
 ```powershell
-pytest -q                              # 138 unit/API/router/enterprise tests (stub LLM, ~5 s)
+pytest -q                              # 147 unit/API/router/enterprise/secret-hygiene tests (stub LLM, ~3 s)
 python -m evals.router_eval            # 37 labelled router cases (local fallback)
 node e2e/e2e.mjs                       # 17-check dev browser E2E (server on :8010 + real qwen3)
 node e2e/enterprise-e2e.mjs            # 62-check enterprise E2E: boots production servers :8011/:8012 + real qwen3
+node e2e/demo.mjs --rehearse           # demo-video selector rehearsal (then: node e2e/demo.mjs -> WebM)
 python -m evals.run --models qwen3:4b-instruct,llama3.2:1b --out docs/EVAL-REPORT.md
 ```
 
@@ -264,16 +296,21 @@ askmydocs/
 │  ├─ router_eval.py   labelled jev router evaluation (local / typesafe)
 │  └─ results/         per-model QA results, router results
 ├─ sample-docs/        7-document NovaDesk knowledge base (incl. an injection trap)
-├─ tests/              138 pytest tests (test_enterprise.py, test_jev_router.py, …)
+├─ tests/              147 pytest tests (enterprise, jev router, secret hygiene, real-PDF, …)
 ├─ e2e/
 │  ├─ e2e.mjs          17-check dev browser E2E
-│  └─ enterprise-e2e.mjs  62-check production/enterprise E2E (spawns its own servers)
-├─ docs/               ENTERPRISE.md · PRODUCTION-READINESS-REPORT.md · EVAL-REPORT.md · CASE-STUDY.md · screenshots/
+│  ├─ enterprise-e2e.mjs  62-check production/enterprise E2E (spawns its own servers)
+│  └─ demo.mjs         Playwright portfolio demo recorder (cursor + subtitles -> WebM)
+├─ docs/               ENTERPRISE.md · PRODUCTION-READINESS-REPORT.md · EVAL-REPORT.md · CASE-STUDY.md
+│  ├─ screenshots/     13 full-resolution screenshots
+│  └─ demo/            askmydocs-demo.mp4 · askmydocs-demo.gif · poster · README
 ├─ scripts/run.ps1     local launcher
 ├─ scripts/verify.ps1  one-command verification gate (pytest, router eval, jev check, E2E)
 ├─ Dockerfile          non-root hardened image (untested: Docker absent in build env)
 ├─ docker-compose.yml  askmydocs + Ollama stack (untested)
-├─ .env.example        documented configuration template
+├─ .env.example        documented configuration template (secrets default to empty)
+├─ SECURITY.md         vulnerability disclosure + secrets policy
+├─ LICENSE             MIT
 └─ .github/workflows/ci.yml   pytest + router eval + jev check
 ```
 
@@ -301,3 +338,22 @@ askmydocs/
 - Prompt-injection detection is pattern/classifier defence in depth, not a guarantee.
 - PDFs must be text-based (no OCR); the index is JSON (fine for low-thousands of chunks).
 - No streaming responses yet.
+
+## Security & secrets
+
+- **No credentials in source code or git history.** `ASKMYDOCS_API_KEYS`,
+  `ASKMYDOCS_ADMIN_KEY` and `TYPESAFE_API_KEY` are read only from environment variables
+  (`app/config.py`); the repository is scanned by `tests/test_secret_hygiene.py`.
+- **Local development:** copy `.env.example` to `.env` (git-ignored) and set keys there.
+  AskMyDocs loads `.env` at startup without overriding real environment variables, so
+  process/container/CI secrets always win. `.env`, `data/` and `*.log` are git-ignored.
+- **Production:** inject keys from your secret manager or orchestrator environment
+  (`ASKMYDOCS_ENV=production` fails fast if `ASKMYDOCS_API_KEYS` is unset).
+- **Found a vulnerability?** Please email Mduduzindlovu02@gmail.com instead of opening a
+  public issue — see [`SECURITY.md`](SECURITY.md).
+
+## License
+
+[MIT](LICENSE) © 2026 Mduduzi Ndlovu. The bundled NovaDesk sample documents are fictional
+and written for this project.
+
