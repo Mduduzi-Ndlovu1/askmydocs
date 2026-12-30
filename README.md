@@ -3,11 +3,11 @@
 [![CI](https://github.com/Mduduzi-Ndlovu1/askmydocs/actions/workflows/ci.yml/badge.svg)](https://github.com/Mduduzi-Ndlovu1/askmydocs/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0f6b5c?style=flat-square)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/pytest-147%20passed-0f6b5c?style=flat-square)](#tests)
+[![Tests](https://img.shields.io/badge/pytest-166%20passed-0f6b5c?style=flat-square)](#tests)
 [![Enterprise E2E](https://img.shields.io/badge/enterprise%20E2E-62%20checks-0f6b5c?style=flat-square)](#tests)
 [![Portfolio](https://img.shields.io/badge/portfolio-mduduzi--ndlovu1.github.io-12201d?style=flat-square)](https://mduduzi-ndlovu1.github.io/)
 
-**Portfolio project by [Mduduzi Ndlovu](https://mduduzi-ndlovu1.github.io/)** · [Case study](docs/CASE-STUDY.md) · [Demo video](docs/demo/askmydocs-demo.mp4) · [Evaluation report](docs/EVAL-REPORT.md) · [Enterprise guide](docs/ENTERPRISE.md)
+**Portfolio project by [Mduduzi Ndlovu](https://mduduzi-ndlovu1.github.io/)** · [Portfolio assistant](docs/PORTFOLIO-ASSISTANT.md) · [Case study](docs/CASE-STUDY.md) · [Demo video](docs/demo/askmydocs-demo.mp4) · [Evaluation report](docs/EVAL-REPORT.md) · [Enterprise guide](docs/ENTERPRISE.md)
 
 AskMyDocs answers questions **strictly from documents you give it**. It is a complete,
 locally-runnable Applied-AI product (v1.1.0): a retrieval-augmented generation (RAG) web
@@ -51,9 +51,15 @@ machine; TypeSafe is optional and, when enabled, receives only the question text
 - **Secrets stay in the environment** — API keys, admin key and `TYPESAFE_API_KEY` are read
   only from environment variables (or a git-ignored `.env` loaded at startup); no
   credentials in source code or git history, guarded by `tests/test_secret_hygiene.py`.
+- **"Ask my portfolio" + public demo profile** — this repo powers the interactive assistant
+  on the portfolio site: 31 recruiter questions precomputed with the real pipeline over the
+  public `portfolio-docs/` corpus (Mode A, static GitHub Pages), plus a read-only hosted
+  demo profile (`ASKMYDOCS_DEMO_MODE=true`) that lets the widget switch to live answers
+  (Mode B) with one config line. See [`docs/PORTFOLIO-ASSISTANT.md`](docs/PORTFOLIO-ASSISTANT.md).
 - **Evaluation & tests** — 36-case golden set with deterministic scoring on two local
-  models; 37 labelled router cases; **147 pytest tests**; **17-check dev Playwright E2E**;
-  **62-check enterprise Playwright + HTTP E2E** that boots production-configured servers.
+  models; 37 labelled router cases; **166 pytest tests**; **17-check dev Playwright E2E**;
+  **62-check enterprise Playwright + HTTP E2E** that boots production-configured servers;
+  a static **"Ask my portfolio" widget E2E** and a **live demo-mode E2E**.
 
 See [`docs/ENTERPRISE.md`](docs/ENTERPRISE.md) for the full control matrix, configuration
 reference, privacy model, runbook, jev details and verification matrix,
@@ -64,10 +70,15 @@ evidence and readiness checklist, and [`SECURITY.md`](SECURITY.md) for the secur
 
 [![AskMyDocs demo — grounded answer with citation, feedback, jev guide route, injection block](docs/demo/askmydocs-demo.gif)](docs/demo/askmydocs-demo.mp4)
 
-*60-second walkthrough ([MP4, 1.3 MB](docs/demo/askmydocs-demo.mp4)): grounded `$49` answer
+*76-second walkthrough ([MP4, 1.4 MB](docs/demo/askmydocs-demo.mp4)): grounded `$49` answer
 with citation and 👍 feedback → jev-routed document list (no LLM call) → prompt injection
 blocked → refusal → upload a document and get a cited answer from it. Re-record with
 `node e2e/demo.mjs`.*
+
+The live portfolio at **[mduduzi-ndlovu1.github.io](https://mduduzi-ndlovu1.github.io/)** also
+includes an **Ask my portfolio** widget running on this project — recruiters can ask about
+Mduduzi's experience, projects and these evaluation results and get cited answers from the
+public corpus in [`portfolio-docs/`](portfolio-docs/).
 
 ## Screenshots
 
@@ -199,6 +210,22 @@ Copy-Item .env.example .env
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8010
 ```
 
+Public read-only demo profile (portfolio assistant, Mode B — visitor routes need no key):
+
+```powershell
+$env:ASKMYDOCS_ENV = "production"
+$env:ASKMYDOCS_DEMO_MODE = "true"
+$env:ASKMYDOCS_ADMIN_KEY = "<long-random-admin-key>"      # protects /api/metrics and /api/audit
+$env:ASKMYDOCS_CORS_ORIGINS = "https://mduduzi-ndlovu1.github.io"
+$env:ASKMYDOCS_RATE_LIMIT_PER_MINUTE = "6"
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8010
+```
+
+In demo mode the corpus is `portfolio-docs/`, `/api/ask`, `/api/route`, `GET /api/documents`
+and `/api/feedback` are public and rate limited per IP, uploads/deletes/resets return `403`,
+and `/api/metrics` + `/api/audit` still require the admin key. Full hosting runbook:
+[`docs/PORTFOLIO-ASSISTANT.md`](docs/PORTFOLIO-ASSISTANT.md).
+
 Docker Compose (recipe; not built locally because Docker was unavailable):
 
 ```bash
@@ -210,10 +237,13 @@ docker compose exec ollama ollama pull qwen3:4b-instruct
 ### Tests
 
 ```powershell
-pytest -q                              # 147 unit/API/router/enterprise/secret-hygiene tests (stub LLM, ~3 s)
+pytest -q                              # 166 unit/API/router/enterprise/demo/portfolio/secret-hygiene tests (stub LLM, ~4 s)
 python -m evals.router_eval            # 37 labelled router cases (local fallback)
+python scripts/build_portfolio_qa.py   # rebuild precomputed "Ask my portfolio" answers (needs Ollama qwen3)
 node e2e/e2e.mjs                       # 17-check dev browser E2E (server on :8010 + real qwen3)
 node e2e/enterprise-e2e.mjs            # 62-check enterprise E2E: boots production servers :8011/:8012 + real qwen3
+node e2e/portfolio-widget-e2e.mjs      # Mode A widget E2E (serves portfolio-site locally, no model needed)
+node e2e/demo-mode-e2e.mjs             # Mode B E2E: demo profile server :8013 + live widget hook + real qwen3
 node e2e/demo.mjs --rehearse           # demo-video selector rehearsal (then: node e2e/demo.mjs -> WebM)
 python -m evals.run --models qwen3:4b-instruct,llama3.2:1b --out docs/EVAL-REPORT.md
 ```
@@ -294,18 +324,23 @@ askmydocs/
 │  ├─ metrics.py       deterministic scoring + summarisation
 │  ├─ run.py           runs models, writes EVAL-REPORT.md + CSV/JSON
 │  ├─ router_eval.py   labelled jev router evaluation (local / typesafe)
+│  ├─ portfolio/       questions.json (31 recruiter questions) + portfolio_qa.json (precomputed answers)
 │  └─ results/         per-model QA results, router results
+├─ portfolio-docs/     8 public portfolio documents (redacted CV, profile, AskMyDocs deep dives, FAQ)
 ├─ sample-docs/        7-document NovaDesk knowledge base (incl. an injection trap)
-├─ tests/              147 pytest tests (enterprise, jev router, secret hygiene, real-PDF, …)
+├─ tests/              166 pytest tests (enterprise, jev router, demo profile, portfolio corpus/Q&A, secret hygiene, real-PDF, …)
 ├─ e2e/
 │  ├─ e2e.mjs          17-check dev browser E2E
 │  ├─ enterprise-e2e.mjs  62-check production/enterprise E2E (spawns its own servers)
+│  ├─ portfolio-widget-e2e.mjs  Mode A "Ask my portfolio" widget E2E (static site, no model)
+│  ├─ demo-mode-e2e.mjs        Mode B demo profile + live widget hook E2E (real qwen3)
 │  └─ demo.mjs         Playwright portfolio demo recorder (cursor + subtitles -> WebM)
-├─ docs/               ENTERPRISE.md · PRODUCTION-READINESS-REPORT.md · EVAL-REPORT.md · CASE-STUDY.md
-│  ├─ screenshots/     13 full-resolution screenshots
+├─ docs/               PORTFOLIO-ASSISTANT.md · ENTERPRISE.md · PRODUCTION-READINESS-REPORT.md · EVAL-REPORT.md · CASE-STUDY.md
+│  ├─ screenshots/     15 full-resolution screenshots
 │  └─ demo/            askmydocs-demo.mp4 · askmydocs-demo.gif · poster · README
 ├─ scripts/run.ps1     local launcher
 ├─ scripts/verify.ps1  one-command verification gate (pytest, router eval, jev check, E2E)
+├─ scripts/build_portfolio_qa.py  rebuilds the precomputed "Ask my portfolio" answers
 ├─ Dockerfile          non-root hardened image (untested: Docker absent in build env)
 ├─ docker-compose.yml  askmydocs + Ollama stack (untested)
 ├─ .env.example        documented configuration template (secrets default to empty)

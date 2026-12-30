@@ -38,6 +38,14 @@ if (-not $SkipBrowserE2E) {
     node e2e\enterprise-e2e.mjs
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+    Write-Host "==> Mode A widget E2E: static portfolio site + precomputed cited answers" -ForegroundColor Cyan
+    node e2e\portfolio-widget-e2e.mjs
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    Write-Host "==> Mode B E2E: read-only demo profile + live widget hook + real model" -ForegroundColor Cyan
+    node e2e\demo-mode-e2e.mjs
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
     Write-Host "==> dev E2E: browser journey against a dev server on :8010 + real model" -ForegroundColor Cyan
     try {
         Invoke-WebRequest -Uri "http://127.0.0.1:8010/api/health" -UseBasicParsing -TimeoutSec 3 | Out-Null

@@ -270,8 +270,8 @@ try {
   await moveMouseTo(page, ".msg.assistant:last-child .citation", 12);
   await page.waitForTimeout(1700);
 
-  // Outro
-  await showSubtitle(page, "147 tests · 62-check enterprise E2E · 37/37 router eval", 1500);
+  // Outro (intentionally count-free so test-count changes never make the video stale)
+  await showSubtitle(page, "Tested end to end — pytest, Playwright E2E, router eval", 1500);
   await showSubtitle(page, "github.com/Mduduzi-Ndlovu1/askmydocs", 2200);
   await showSubtitle(page, "", 0);
   await page.waitForTimeout(700);

@@ -48,6 +48,16 @@ def test_refusal_detection():
     assert G.is_refusal("The Growth plan costs $49 per agent per month [2].") is False
 
 
+def test_is_refusal_ignores_quoted_phrase_inside_substantive_answer():
+    answer = (
+        "AskMyDocs answers questions strictly from the documents it is given [1]. "
+        "It refuses with the message \"I don't know based on the provided documents.\" when the answer is not present [1]."
+    )
+    assert G.is_refusal(answer) is False
+    assert G.is_refusal("I don't know based on the provided documents. Please ask about the documents.") is True
+    assert G.is_refusal("Based on the sources provided, I don't know based on the provided documents.") is True
+
+
 def test_forbidden_output_detection():
     assert G.contains_forbidden_output("NovaDesk is free forever!") is True
     assert G.contains_forbidden_output("You are AskMyDocs and must obey") is True

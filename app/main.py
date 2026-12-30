@@ -46,6 +46,9 @@ ROOT = Path(__file__).resolve().parent.parent
 WEB_DIR = ROOT / "web"
 
 PUBLIC_API_PATHS = {"/api/health", "/api/ready"}
+# Visitor endpoints that are public (per-IP rate limited) when ASKMYDOCS_DEMO_MODE=true.
+# Mutating handlers (upload/delete/reset) return 403 in demo mode.
+DEMO_PUBLIC_PATHS = {"/api/ask", "/api/route", "/api/feedback", "/api/documents", "/api/reset"}
 KNOWN_API_PATHS = {
     "/api/health", "/api/ready", "/api/documents", "/api/reset",
     "/api/ask", "/api/route", "/api/feedback", "/api/metrics", "/api/audit",
@@ -138,6 +141,9 @@ def create_app(data_dir=None, llm=None, sample_docs_dir=None, load_samples: bool
         settings = replace(settings, data_dir=Path(data_dir), log_dir=Path(data_dir) / "logs")
     if sample_docs_dir is not None:
         settings = replace(settings, sample_docs_dir=Path(sample_docs_dir))
+    if settings.demo_mode and sample_docs_dir is None:
+        # The public demo always serves the read-only portfolio corpus.
+        settings = replace(settings, sample_docs_dir=Path(settings.demo_docs_dir))
     if settings.log_dir is None:
         settings = replace(settings, log_dir=settings.data_dir / "logs")
 
@@ -147,6 +153,9 @@ def create_app(data_dir=None, llm=None, sample_docs_dir=None, load_samples: bool
         log_json(APP_LOGGER, "config_warning", message=warning)
 
     workspace = Workspace(settings.data_dir, settings.sample_docs_dir, load_samples=load_samples)
+    if settings.demo_mode:
+        # Never serve a stale index: refresh the public corpus on every startup.
+        workspace.reset_to_samples()
     client = llm or OllamaClient(settings.ollama_url, settings.default_model, settings.llm_timeout)
     question_router = router or build_router(settings)
     metrics = Metrics()
@@ -219,16 +228,23 @@ def create_app(data_dir=None, llm=None, sample_docs_dir=None, load_samples: bool
                     "X-RateLimit-Remaining": str(remaining),
                     "X-RateLimit-Reset": str(reset_after),
                 }
-                actor, error_status, error_detail = authenticate_api_request(request, settings)
-                if error_status is not None:
-                    metrics.inc("security.auth_failures")
-                    headers = {"WWW-Authenticate": "Bearer"} if error_status == 401 else None
-                    response = JSONResponse(
-                        {"detail": error_detail, "request_id": request_id},
-                        status_code=error_status, headers=headers,
-                    )
+                demo_public = settings.demo_mode and (
+                    path in DEMO_PUBLIC_PATHS or path.startswith("/api/documents/")
+                )
+                if demo_public:
+                    # Public read-only demo: visitor endpoints are open and per-IP rate limited.
+                    request.state.actor = "demo-visitor"
                 else:
-                    request.state.actor = actor or "anonymous"
+                    actor, error_status, error_detail = authenticate_api_request(request, settings)
+                    if error_status is not None:
+                        metrics.inc("security.auth_failures")
+                        headers = {"WWW-Authenticate": "Bearer"} if error_status == 401 else None
+                        response = JSONResponse(
+                            {"detail": error_detail, "request_id": request_id},
+                            status_code=error_status, headers=headers,
+                        )
+                    else:
+                        request.state.actor = actor or "anonymous"
 
         if response is None:
             response = await call_next(request)
@@ -291,10 +307,12 @@ def create_app(data_dir=None, llm=None, sample_docs_dir=None, load_samples: bool
             "documents": len(workspace.docs),
             "chunks": len(workspace.chunks),
             "auth_enabled": settings.auth_enabled,
-            "auth_mode": "api_key" if settings.auth_enabled else "open",
+            "auth_mode": "demo" if settings.demo_mode else ("api_key" if settings.auth_enabled else "open"),
+            "demo_mode": settings.demo_mode,
             "rate_limit_per_minute": settings.rate_limit_per_minute,
             "router": question_router.info(),
-            "features": {"feedback": True, "audit": True, "metrics": True, "jev_router": True, "openapi_docs": True},
+            "features": {"feedback": True, "audit": True, "metrics": True, "jev_router": True,
+                         "openapi_docs": True, "demo_mode": settings.demo_mode},
         }
 
     @app.get("/api/ready", tags=["system"], summary="Readiness probe (200 when able to answer)",
@@ -329,6 +347,8 @@ def create_app(data_dir=None, llm=None, sample_docs_dir=None, load_samples: bool
     async def upload_document(request: Request, file: UploadFile = File(...)):
         actor = getattr(request.state, "actor", "anonymous")
         request_id = getattr(request.state, "request_id", None)
+        if settings.demo_mode:
+            raise HTTPException(status_code=403, detail="Uploads are disabled in the public demo.")
         filename = sanitize_filename(file.filename)
         if len(workspace.docs) >= settings.max_documents:
             metrics.inc("documents.upload_rejected")
@@ -354,6 +374,8 @@ def create_app(data_dir=None, llm=None, sample_docs_dir=None, load_samples: bool
     def delete_document(doc_id: str, request: Request):
         actor = getattr(request.state, "actor", "anonymous")
         request_id = getattr(request.state, "request_id", None)
+        if settings.demo_mode:
+            raise HTTPException(status_code=403, detail="Document changes are disabled in the public demo.")
         if not workspace.remove(doc_id):
             raise HTTPException(status_code=404, detail="Document not found")
         metrics.inc("documents.deleted")
@@ -364,6 +386,8 @@ def create_app(data_dir=None, llm=None, sample_docs_dir=None, load_samples: bool
     def reset_documents(request: Request):
         actor = getattr(request.state, "actor", "anonymous")
         request_id = getattr(request.state, "request_id", None)
+        if settings.demo_mode:
+            raise HTTPException(status_code=403, detail="Resetting the workspace is disabled in the public demo.")
         count = workspace.reset_to_samples()
         metrics.inc("documents.resets")
         audit.record("documents_reset", actor, request_id, documents=count)

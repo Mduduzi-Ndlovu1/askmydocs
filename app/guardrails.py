@@ -49,9 +49,31 @@ def check_question_injection(question: str) -> tuple[bool, str | None]:
 
 
 def is_refusal(text: str) -> bool:
-    if INSUFFICIENT_TOKEN in (text or ""):
+    """True when an answer is a refusal, not merely an answer that mentions one.
+
+    A refusal is the first sentence of the answer (or the whole answer), at most 160 chars,
+    with at most a short follow-up. Substantive answers that quote the refusal message
+    (e.g. "AskMyDocs refuses with 'I don't know based on the provided documents.' [1]") or
+    discuss it after other sentences must not be misclassified as refusals.
+    """
+    raw = (text or "").strip()
+    if INSUFFICIENT_TOKEN in raw:
         return True
-    return any(rx.search(text or "") for rx in _REFUSAL_RE)
+    for rx in _REFUSAL_RE:
+        match = rx.search(raw)
+        if not match:
+            continue
+        before = raw[: match.start()]
+        start = max(before.rfind("."), before.rfind("!"), before.rfind("?"), before.rfind("\n")) + 1
+        rest = raw[match.end():]
+        ends = [idx for idx in (rest.find("."), rest.find("!"), rest.find("?"), rest.find("\n")) if idx != -1]
+        end = match.end() + (min(ends) + 1 if ends else len(rest))
+        prefix = raw[:start].strip()
+        sentence = raw[start:end].strip()
+        suffix = raw[end:].strip()
+        if len(prefix) <= 20 and len(sentence) <= 160 and len(suffix) <= 80:
+            return True
+    return False
 
 
 def contains_forbidden_output(text: str) -> bool:

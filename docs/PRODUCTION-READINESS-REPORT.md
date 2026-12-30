@@ -12,14 +12,17 @@
 
 | # | Suite | Command | Result | Evidence |
 |---|---|---|---|---|
-| 1 | Unit, API, jev router, enterprise security/ops, secret hygiene, PDF regression (stub LLM) | `pytest -q` | **147 passed** (~3.2 s) | exit 0 |
+| 1 | Unit, API, jev router, enterprise security/ops, demo profile, portfolio corpus/Q&A, secret hygiene, PDF regression (stub LLM) | `pytest -q` | **166 passed** (~3.7 s) | exit 0 |
 | 2 | jev router labelled evaluation (local fallback) | `python -m evals.router_eval` | **37/37 (100%)** | `evals/results/router-eval-local-fallback.json` |
 | 3 | jev sketch page parse | `jev check app/jev/router.jev` | **2 questions** (`is_prompt_injection` noul, `intent` choice) | jev-repl 0.11.0 |
 | 4 | jev CLI JSON envelope round-trip (`--mock`, plumbing only) | `tests/test_jev_router.py::test_jev_cli_mock_roundtrip_shape_when_installed` | **passed** | simulated noise; not treated as judgement |
 | 5 | Dev browser E2E (live server :8010 + real qwen3) | `node e2e/e2e.mjs` | **17/17 checks passed** | stdout |
 | 6 | **Enterprise E2E** (two production-configured servers + real qwen3 + Playwright) | `node e2e/enterprise-e2e.mjs` | **62/62 checks passed** | stdout |
 | 7 | Golden-set QA evaluation (36 cases × 2 local models) | `python -m evals.run --models qwen3:4b-instruct,llama3.2:1b` | see `docs/EVAL-REPORT.md` (qwen3 35/36 = 97.2%, llama3.2 16/36 = 44.4%) | `evals/results/eval-*.json|.csv` |
-| 8 | Full verification gate | `.\scripts\verify.ps1` | runs 1–7 in order | `scripts/verify.ps1` |
+| 8 | Precomputed portfolio Q&A (31 recruiter questions, real qwen3) | `python scripts/build_portfolio_qa.py` | **31/31 (100%)** cited answers scored PASS | `evals/portfolio/portfolio_qa.json` |
+| 9 | Mode A "Ask my portfolio" widget E2E (static site, no model) | `node e2e/portfolio-widget-e2e.mjs` | **15/15 checks passed** | stdout |
+| 10 | Mode B demo profile + live widget hook E2E (real qwen3, production config) | `node e2e/demo-mode-e2e.mjs` | **24/24 checks passed** | stdout |
+| 11 | Full verification gate | `.\scripts\verify.ps1` | runs the local suites in order | `scripts/verify.ps1` |
 
 The enterprise E2E boots its own servers, so it is independent of any running dev server:
 
@@ -90,6 +93,7 @@ The enterprise E2E boots its own servers, so it is independent of any running de
 | OpenAPI contract + Swagger UI | ✅ Verified | pytest + E2E |
 | Frontend UX (auth gate, system card, route badges, feedback, guide intents) | ✅ Verified | Playwright dev 17/17 + enterprise 27 UI checks |
 | Persistence across reload / restart | ✅ Verified | Workspace index + logs |
+| Public demo profile + "Ask my portfolio" widget (Mode A static, Mode B live hook) | ✅ Verified locally | 31/31 Q&A · 15/15 widget E2E · 24/24 demo-mode E2E; live hosting is the remaining opt-in step |
 | Documentation (README, Enterprise guide, Eval report, Case study) | ✅ Complete | `docs/` |
 | CI pipeline (pytest, router eval, `jev check`) | ✅ Configured | `.github/workflows/ci.yml` |
 | Docker image + Compose stack | ⚠️ Provided, not executed | Docker not installed on build host |

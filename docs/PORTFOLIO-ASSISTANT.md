@@ -1,0 +1,386 @@
+# Ask my portfolio — AskMyDocs as the interface to Mduduzi's portfolio
+
+> **What this is:** the portfolio site (https://mduduzi-ndlovu1.github.io/) has an
+> **"Ask my portfolio"** widget powered by AskMyDocs. Visitors ask recruiter-style
+> questions about Mduduzi's experience, projects, AskMyDocs itself, evaluation results and
+> availability, and every answer cites the public source document it came from.
+>
+> **What this document is:** the operating manual. Read the [runbook](#8-runbook-for-future-you--an-ai-agent)
+> to refresh content, re-record the demo, or flip on the live hosted backend ("Mode B")
+> without re-deriving anything.
+
+---
+
+## 1. Two modes, one widget
+
+| | **Mode A — static preview (live today)** | **Mode B — live hosted demo (flip-on switch)** |
+|---|---|---|
+| Backend needed | None — pure GitHub Pages | AskMyDocs demo server (VM, Hugging Face Space, or Cloudflare Worker in front) |
+| Answers | Precomputed by running the real AskMyDocs pipeline (qwen3:4b-instruct) over `portfolio-docs/` | Generated live per question by a local Ollama model |
+| Questions | Curated set in `evals/portfolio/questions.json` (31 questions) + in-browser matching for free text | Any question the model can answer from the corpus |
+| Citations | Source cards link to `portfolio-docs/<file>` on GitHub | Same, live |
+| Cost / risk | $0, no abuse surface | Hosting cost + rate limiting + abuse monitoring |
+| Fallback | — | Widget automatically falls back to Mode A if the backend is down/slow |
+
+The switch is **one line** in `portfolio-site/assets/portfolio-config.js`:
+
+```js
+window.ASKMYDOCS_CONFIG = {
+  liveApiUrl: "",   // <-- Mode A. Set to "https://your-demo-host" to enable Mode B.
+  ...
+};
+```
+
+No API keys ever go in the static site. Mode B's demo backend exposes only read-only,
+per-IP rate-limited visitor endpoints (`ASKMYDOCS_DEMO_MODE=true`); admin endpoints stay
+protected by `ASKMYDOCS_ADMIN_KEY`.
+
+---
+
+## 2. Architecture
+
+```mermaid
+flowchart LR
+    subgraph Public["GitHub Pages (portfolio-site)"]
+      W[Ask my portfolio widget]
+      Q[(assets/portfolio-qa.json<br/>Mode A answers)]
+      C[assets/portfolio-config.js<br/>liveApiUrl]
+    end
+    subgraph Corpus["askmydocs/portfolio-docs (public corpus)"]
+      D1[01-profile] --- D2[02-cv-public] --- D3[03-askmydocs-overview]
+      D4[04-askmydocs-engineering] --- D5[05-askmydocs-evaluation]
+      D6[06-projects] --- D7[07-faq] --- D8[08-contact]
+    end
+    W -->|read| Q
+    W -->|read| C
+    W -->|"Mode A: in-browser match + citations"| Q
+    W -->|"Mode B: POST /api/ask (CORS)"| API
+    BUILD[scripts/build_portfolio_qa.py<br/>real AskMyDocs + qwen3:4b] -->|reads| Corpus
+    BUILD -->|writes| Q
+    API[AskMyDocs demo server<br/>ASKMYDOCS_DEMO_MODE=true<br/>corpus = portfolio-docs] -->|reads| Corpus
+    API -->|JSON answer + citations + route| W
+```
+
+**Request flow in Mode B:** widget → `POST {liveApiUrl}/api/ask {question}` → middleware
+(rate limit per IP → demo bypass for visitor routes) → jev router (injection block / guide
+intents / knowledge) → hybrid retrieval → optional Ollama call → citations + `route` →
+widget renders answer, source cards and feedback buttons. If anything fails or times out
+(60 s), the widget renders the precomputed Mode A answer with a notice.
+
+---
+
+## 3. File map
+
+| Path | Repo | Purpose |
+|---|---|---|
+| `portfolio-docs/*.md` | askmydocs | **Public corpus** (8 documents). Everything here is public via citations. |
+| `evals/portfolio/questions.json` | askmydocs | 31 curated recruiter questions with categories, expected docs, keyword groups, `suggested` flags |
+| `scripts/build_portfolio_qa.py` | askmydocs | Runs the real pipeline → `evals/portfolio/portfolio_qa.json`; scores each answer |
+| `evals/portfolio/portfolio_qa.json` | askmydocs | Canonical Mode A output (31 cited answers + summary) |
+| `tests/test_demo_mode.py` | askmydocs | 8 tests for the read-only demo profile |
+| `tests/test_portfolio_docs.py` | askmydocs | Corpus completeness + **PII/secret guards** |
+| `tests/test_portfolio_qa.py` | askmydocs | Q&A output quality + PII guards + scorer unit tests |
+| `e2e/portfolio-widget-e2e.mjs` | askmydocs | Mode A browser E2E (serves portfolio-site locally, no Ollama needed) |
+| `e2e/demo-mode-e2e.mjs` | askmydocs | Mode B E2E: boots production demo server + live widget with real qwen3 + fallback path |
+| `docs/PORTFOLIO-ASSISTANT.md` | askmydocs | This runbook |
+| `assets/portfolio-qa.json` | portfolio-site | Copy of the Q&A JSON served by the widget |
+| `assets/portfolio-widget.js` | portfolio-site | Widget: matching, rendering, citations, live call, fallback, feedback |
+| `assets/portfolio-config.js` | portfolio-site | **The Mode B switch** (`liveApiUrl`) + source link base |
+| `index.html` (`#ask` section) | portfolio-site | "Ask my portfolio" UI |
+
+---
+
+## 4. The public corpus (`portfolio-docs/`)
+
+| File | Content |
+|---|---|
+| `01-profile.md` | Summary, current role, availability, notice, location/relocation, work authorisation, languages, contact |
+| `02-cv-public.md` | Redacted CV: summary, competencies, technical skills, all four roles, education, selected projects |
+| `03-askmydocs-overview.md` | AskMyDocs: what it is, problem it solves, key features, stack, verification snapshot, honest limitations |
+| `04-askmydocs-engineering.md` | Pipeline, retrieval/chunking, grounding, jev router, guardrail layers, enterprise features, secrets policy, demo profile, deployment, notable PDF bug |
+| `05-askmydocs-evaluation.md` | Golden-set methodology, qwen3 & llama3.2 results, failure analysis, router eval, test suites, evaluation limits |
+| `06-projects.md` | AskMyDocs, Tastemap, Gradient, Responsible Gaming |
+| `07-faq.md` | Recruiter FAQ (roles, location, citizenship, notice, salary handling, tech experience, AI degree, contact…) + AskMyDocs FAQ |
+| `08-contact.md` | Contact channels, availability, full CV on request, privacy note |
+
+**Privacy boundary — non-negotiable**
+
+- The public corpus must **never** contain: SA ID number, date of birth, phone number,
+  salary/CTC figures, application packs, recruiter names/emails, company research, private
+  notes, or credentials.
+- `tests/test_portfolio_docs.py` and `tests/test_portfolio_qa.py` scan for those patterns
+  and for a single allowed contact email (`Mduduzindlovu02@gmail.com`).
+- Compensation is handled explicitly: *"Mduduzi's salary expectations are shared on request
+  during the hiring process…"* — a legitimate answer with a citation to `07-faq.md`.
+- The **private** workspace (application packs, JDs, interview notes) stays on the local
+  AskMyDocs instance; never publish it or add it to `portfolio-docs/`.
+
+---
+
+## 5. Mode A — precomputed answers (live now)
+
+**Build / rebuild** (needs Ollama running with `qwen3:4b-instruct`; ~5–6 minutes on CPU):
+
+```powershell
+cd "C:\Users\mdudu\OneDrive\Documents\Default Project\ai-portfolio\askmydocs"
+python scripts\build_portfolio_qa.py --copy-to "..\portfolio-site\assets\portfolio-qa.json"
+```
+
+- Reads `portfolio-docs/` + `evals/portfolio/questions.json`, runs `answer_question` with
+  `LocalRouter` and `qwen3:4b-instruct` (the same pipeline as the app), scores each answer
+  deterministically (answerable = keyword groups + citation to expected doc; refusal =
+  refused with no citations; injection = flagged + refused).
+- Writes `evals/portfolio/portfolio_qa.json`; copies to the portfolio site only when all
+  items pass. Prints per-question PASS/FAIL and a summary. Exit code 1 if anything fails.
+- Useful flags: `--model llama3.2:1b`, `--limit 5` (quick smoke), `--out other.json`.
+- With only the standard library/venv: `pip install -r requirements.txt` (already includes
+  `requests`, `pypdf`, `python-dotenv`).
+
+**Latest build:** 31/31 (100%) — answerable 29/29 (including salary-on-request, evaluation
+results 35/36, enterprise features, secrets policy), refusal 1/1 (out-of-scope question),
+injection 1/1 (blocked pre-LLM). Generated with `qwen3:4b-instruct`, local fallback router.
+
+**How the widget matches free text:** tokenises the question, applies a small synonym map
+(`shipped→built`, `pay→salary`, `relocating→relocate`, …), strips stopwords, computes an
+IDF-weighted score against each precomputed question (question tokens weighted 2.4×, answer
++ citation tokens 1.0×), accepts exact normalised matches immediately and otherwise
+requires a score ≥ 0.75. No match → honest fallback message with the contact email. This is
+lexical, not an LLM: Mode A is a preview, not open-ended.
+
+---
+
+## 6. Mode B — live hosted demo profile
+
+`ASKMYDOCS_DEMO_MODE=true` turns AskMyDocs into a safe public demo:
+
+| Behaviour | Detail |
+|---|---|
+| Corpus | Always `ASKMYDOCS_DEMO_DOCS` (default `portfolio-docs/`), re-ingested on every startup so a stale index is never served |
+| Public visitor routes (no key, per-IP rate limited) | `POST /api/ask`, `POST /api/route`, `GET /api/documents`, `POST /api/feedback` (+ `GET /api/health`, `/api/ready` always public) |
+| Blocked mutations | `POST /api/documents`, `DELETE /api/documents/{id}`, `POST /api/reset` → HTTP **403** "disabled in the public demo" |
+| Admin protection | `/api/metrics` and `/api/audit` still require `ASKMYDOCS_ADMIN_KEY`; in `ASKMYDOCS_ENV=production` the demo profile **refuses to start** without an admin key (or API keys) |
+| Rate limit | `ASKMYDOCS_RATE_LIMIT_PER_MINUTE` per IP/key (recommend **6/minute** for a public demo); health/ready exempt |
+| CORS | `ASKMYDOCS_CORS_ORIGINS=https://mduduzi-ndlovu1.github.io` (plus local origins for tests) |
+| Audit / feedback | Actor `demo-visitor`; questions hashed (16-hex SHA-256); raw questions/answers/keys never logged |
+| Health | `demo_mode: true`, `auth_mode: "demo"` |
+| Router | jev / TypeSafe if `TYPESAFE_API_KEY` + CLI exist, otherwise deterministic `local-fallback` |
+| UI note | The API is the integration point (the portfolio widget is the UI); opening the backend root still works but mutations are read-only |
+
+**Tests**
+
+```powershell
+pytest -q tests/test_demo_mode.py      # 8 fast tests, no model needed
+node e2e/demo-mode-e2e.mjs             # boots the real demo server + live widget (needs Ollama qwen3:4b)
+```
+
+`e2e/demo-mode-e2e.mjs` starts a production demo server on `:8013`, serves a temporary copy
+of the portfolio site on `:8021` with `liveApiUrl` pointed at it, verifies public asks with
+real qwen3, injection block, guide intent, 403 mutations, admin protection, CORS, audit
+privacy, the live widget answer with feedback, **and** the fallback path when the backend
+is unreachable.
+
+---
+
+## 7. Hosting options for Mode B
+
+Never expose Ollama (`:11434`) publicly. The demo backend needs **no API key for visitors**;
+only the admin key (kept in the host's secret manager) is required.
+
+### 7.1 Small VM (recommended: predictable CPU, ~$5–10/month, 4 GB RAM)
+
+```bash
+git clone https://github.com/Mduduzi-Ndlovu1/askmydocs.git && cd askmydocs
+python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+curl -fsSL https://ollama.com/install.sh | sh
+ollama pull qwen3:4b-instruct
+
+export ASKMYDOCS_ENV=production
+export ASKMYDOCS_DEMO_MODE=true
+export ASKMYDOCS_DEMO_DOCS=/opt/askmydocs/portfolio-docs
+export ASKMYDOCS_ADMIN_KEY='<long-random-admin-key>'      # keep secret
+export ASKMYDOCS_CORS_ORIGINS='https://mduduzi-ndlovu1.github.io'
+export ASKMYDOCS_RATE_LIMIT_PER_MINUTE=6
+export ASKMYDOCS_MODEL=qwen3:4b-instruct
+export ASKMYDOCS_DATA_DIR=/var/lib/askmydocs
+export OLLAMA_VULKAN=0                                    # only if the GPU backend crashes
+
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8010 --workers 1 \
+  --proxy-headers --forwarded-allow-ips='127.0.0.1'
+```
+
+Put nginx/Caddy in front for TLS (`demo.example.com` → `127.0.0.1:8010`) so per-IP rate
+limiting sees real client IPs (uvicorn only trusts `X-Forwarded-For` from the allowed proxy).
+Single worker only: rate limiter, metrics and audit rotation are in-process.
+
+Docker alternative (recipe unverified in the build environment):
+`docker compose up -d --build`, add the DEMO env vars, `docker compose exec ollama ollama pull qwen3:4b-instruct`.
+
+### 7.2 Hugging Face Space (Docker SDK)
+
+Create a Docker Space pointing at this repo and set **Variables/secrets**: `ASKMYDOCS_ENV=production`,
+`ASKMYDOCS_DEMO_MODE=true`, `ASKMYDOCS_ADMIN_KEY` (secret), `ASKMYDOCS_CORS_ORIGINS=https://mduduzi-ndlovu1.github.io`,
+`ASKMYDOCS_RATE_LIMIT_PER_MINUTE=6`, `ASKMYDOCS_PORT=7860`, `OLLAMA_URL=http://127.0.0.1:11434`,
+`ASKMYDOCS_DATA_DIR=/tmp/askmydocs`. Start Ollama inside the container (e.g. a `start.sh` that
+runs `ollama serve & ollama pull qwen3:4b-instruct && uvicorn app.main:app --host 0.0.0.0 --port 7860`)
+or point `OLLAMA_URL` at an external model endpoint. Expect cold starts and slower CPU answers;
+the widget's 60 s timeout plus Mode A fallback covers this.
+
+### 7.3 Cloudflare Worker in front (nice if you already use Workers)
+
+Put a Worker between the static site and the backend so the backend can keep API keys **and**
+per-IP limits at the edge. Example (`wrangler` project; bind secrets with `wrangler secret put`):
+
+```js
+export default {
+  async fetch(request, env) {
+    const cors = {
+      "Access-Control-Allow-Origin": "https://mduduzi-ndlovu1.github.io",
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+    };
+    if (request.method === "OPTIONS") return new Response(null, { headers: cors });
+    if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: cors });
+    const res = await fetch(env.ASKMYDOCS_URL + "/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-API-Key": env.ASKMYDOCS_KEY,
+                 "CF-Connecting-IP": request.headers.get("CF-Connecting-IP") || "" },
+      body: await request.text(),
+    });
+    const headers = new Headers(res.headers);
+    Object.entries(cors).forEach(([k, v]) => headers.set(k, v));
+    return new Response(res.body, { status: res.status, headers });
+  },
+};
+```
+
+Then the backend does **not** need demo mode: run it with `ASKMYDOCS_API_KEYS=<worker key>`
+(visitor endpoints require that key, which only the Worker holds) and set the widget's
+`liveApiUrl` to the Worker URL. Use edge rate limiting / Turnstile on the Worker for extra
+protection. The widget sends only `{question}`; `/api/feedback` would need a Worker route
+too if you want thumbs feedback in this setup (otherwise hide it by keeping the Worker POST
+path only `/api/ask`; the widget shows feedback buttons only when a live answer returns a
+`request_id`, and a failed click degrades quietly to "Feedback unavailable").
+
+---
+
+## 8. Runbook for future-you (or an AI agent)
+
+> Copy-paste prompt for a future agent: *"Open `askmydocs/docs/PORTFOLIO-ASSISTANT.md` and
+> follow the relevant runbook section — [refresh content / enable Mode B at URL X / disable
+> Mode B]. Repos: `ai-portfolio/askmydocs` and `ai-portfolio/portfolio-site`."*
+
+### 8.1 Refresh the public content (CV, projects, AskMyDocs docs, FAQ)
+
+1. Edit files in `askmydocs/portfolio-docs/` (keep the privacy boundary in §4 — no phone, ID,
+   DOB, salary numbers, application packs).
+2. If you added new facts, update `askmydocs/evals/portfolio/questions.json` (expected docs,
+   keyword groups, `suggested` flags). Keep ≥ 8 suggested answers.
+3. Run the fast guards + the rebuild:
+   ```powershell
+   cd "C:\Users\mdudu\OneDrive\Documents\Default Project\ai-portfolio\askmydocs"
+   $env:PYTHONIOENCODING = "utf-8"
+   pytest -q tests/test_portfolio_docs.py tests/test_portfolio_qa.py tests/test_secret_hygiene.py
+   python scripts\build_portfolio_qa.py --copy-to "..\portfolio-site\assets\portfolio-qa.json"
+   ```
+   The script exits 1 and prints failing answers if any question misses its expectation —
+   fix the corpus wording or the expectations, then rebuild. (Guardrail lesson from the first
+   build: an answer that **quotes** the refusal message used to be misclassified as a refusal;
+   `is_refusal()` now only treats a refusal-dominated first sentence as a refusal.)
+4. Run the Mode A widget E2E and the full suite:
+   ```powershell
+   node e2e\portfolio-widget-e2e.mjs
+   pytest -q
+   ```
+5. Commit and push both repos:
+   ```powershell
+   git add -A && git commit -m "content: refresh portfolio corpus + precomputed Q&A" && git push
+   cd ..\portfolio-site
+   git add -A && git commit -m "content: refresh Ask my portfolio answers" && git push
+   ```
+   GitHub Pages redeploys automatically; the widget loads the new JSON with `cache: "no-cache"`.
+
+### 8.2 Turn on Mode B (live backend)
+
+1. Deploy the backend using §7 (VM / HF Space / Worker). Verify from your machine:
+   ```powershell
+   curl https://demo.example.com/api/health        # expect demo_mode=true, auth_mode="demo"
+   curl https://demo.example.com/api/ready         # expect 200 ready
+   curl -X POST https://demo.example.com/api/ask -H "Content-Type: application/json" -d '{"question":"What is AskMyDocs?"}'
+   # expect an answer with citations; uploads must return 403; /api/metrics must return 401
+   ```
+2. Edit `portfolio-site/assets/portfolio-config.js`:
+   ```js
+   liveApiUrl: "https://demo.example.com",
+   ```
+3. Push the site (`git add -A && git commit -m "feat: enable live AskMyDocs demo" && git push`).
+4. Verify the live page (badge shows **"live demo connected"**; ask a question; citations
+   appear; click 👍; then check `/api/metrics` with the admin key shows `ask.total` up).
+   Run `node e2e/demo-mode-e2e.mjs` locally first if you want the full automated proof, and
+   `node e2e/portfolio-widget-e2e.mjs` to ensure precomputed fallback still works.
+5. Optional: set the repo homepage/topics on the portfolio repo if not already pointing at
+   https://mduduzi-ndlovu1.github.io/.
+
+### 8.3 Turn off / roll back Mode B
+
+Set `liveApiUrl: ""` in `portfolio-site/assets/portfolio-config.js` and push. The site
+immediately returns to Mode A (precomputed answers) with zero downtime. The backend can then
+be stopped; no other changes are needed.
+
+### 8.4 Rotate keys / change the model / limit abuse
+
+- **Admin key:** change `ASKMYDOCS_ADMIN_KEY` in the host secret store and restart; the old
+  key stops working immediately. Never put it in the static site or logs.
+- **Model:** set `ASKMYDOCS_MODEL=qwen3:4b-instruct` (or another pulled model) on the server;
+  rebuild Mode A with `python scripts\build_portfolio_qa.py --model <model> --copy-to ...`.
+- **Abuse / cost:** lower `ASKMYDOCS_RATE_LIMIT_PER_MINUTE` (e.g. 4), restrict
+  `ASKMYDOCS_CORS_ORIGINS`, put Cloudflare/WAF in front, watch `/api/metrics`
+  (`ask.total`, `security.rate_limited`, `ask.latency_ms`) and `/api/audit`. On a VM, stop
+  the demo server or flip `liveApiUrl` off.
+- **TypeSafe:** set `TYPESAFE_API_KEY` (secret) and ensure the `jev` CLI is installed; the
+  router switches to `engine: "typesafe"` automatically and falls back on errors.
+
+### 8.5 Re-record the product demo video (if UI changes)
+
+```powershell
+# dev server on :8010 + Ollama running
+node e2e\demo.mjs --rehearse
+node e2e\demo.mjs
+# convert WebM -> MP4/GIF/poster (ffmpeg; see docs/demo/README.md), then copy assets:
+Copy-Item docs\demo\askmydocs-demo.mp4, docs\demo\askmydocs-demo.gif, docs\demo\askmydocs-demo-poster.png ..\portfolio-site\assets\ -Force
+```
+
+The outro is intentionally count-free ("tested end to end — pytest, Playwright E2E, router
+eval") so test-count changes don't make the video stale.
+
+---
+
+## 9. Verification matrix (this feature)
+
+| Check | Command | Result |
+|---|---|---|
+| Public corpus guards (8 docs, key facts, no PII/secrets, single email) | `pytest -q tests/test_portfolio_docs.py` | 4 passed |
+| Demo profile (8 tests: corpus swap, public visitor routes, 403 mutations, admin protection, stale index refresh, env, validation) | `pytest -q tests/test_demo_mode.py` | 8 passed |
+| Precomputed Q&A output (31/31, citations, PII guards, scorer) | `pytest -q tests/test_portfolio_qa.py` | 4 passed |
+| Secret hygiene incl. corpus | `pytest -q tests/test_secret_hygiene.py` | 7 passed |
+| Full pytest suite | `pytest -q` | **166 passed** |
+| Mode A widget E2E (static, no backend) | `node e2e/portfolio-widget-e2e.mjs` | **15/15 checks passed** |
+| Mode B demo + live widget hook E2E (real qwen3, production config) | `node e2e/demo-mode-e2e.mjs` | **24/24 checks passed** |
+| Widget layout check (desktop + mobile, no overflow, zero console errors) | included in both E2E scripts | passed |
+
+The live Mode B E2E and the demo profile were developed and verified locally against the
+real `qwen3:4b-instruct` model; **no public demo backend has been deployed yet** — that is
+the one remaining step for Mode B, and it only requires the hosting decision in §7 and the
+one-line config flip in §8.2.
+
+---
+
+## 10. Known limitations
+
+- Mode A is a curated preview: unmatched questions get an honest fallback, not an answer.
+- In-browser matching is lexical (with a small synonym map), so unusual phrasing can miss a
+  precomputed item; the suggested chips always work.
+- Mode B costs CPU/VM time per answer (seconds to tens of seconds on CPU) and needs abuse
+  protection; the in-process limiter resets on restart and assumes a single worker.
+- The demo corpus is public by design: never add private job-search or personal documents.
+- TypeSafe live calls and the Docker build remain unverified in the build environment (see
+  `docs/ENTERPRISE.md`); the local fallback and the documented Docker recipes are used.

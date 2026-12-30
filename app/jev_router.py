@@ -42,7 +42,7 @@ INTENTS = ("knowledge", "document_list", "overview", "help", "prompt_injection",
 HELP_RE = re.compile(
     r"^\s*(help|what can you do\??|what do you do\??|how do(?:es)? (?:this|it|you) work\??|"
     r"how do i use (?:this|it|the|askmydocs)(?:\s+app)?\??|what are you\??|who are you\??|"
-    r"what is this(?: app| tool| service)?\??|what is askmydocs\??)\s*$",
+    r"what is this(?: app| tool| service)?\??)\s*$",
     re.I,
 )
 DOC_LIST_RE = re.compile(

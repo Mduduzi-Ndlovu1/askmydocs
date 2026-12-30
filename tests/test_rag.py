@@ -65,6 +65,16 @@ def test_question_length_validation(sample_ws):
         ask(sample_ws, "x", StubLLM())
 
 
+def test_answer_that_quotes_the_refusal_message_is_not_treated_as_a_refusal(sample_ws):
+    stub = StubLLM(
+        "The Growth plan costs $49 per agent per month on annual billing [1]. "
+        "When an answer is missing, AskMyDocs replies \"I don't know based on the provided documents.\" instead of guessing [1]."
+    )
+    res = ask(sample_ws, "What does the Growth plan cost per agent per month on annual billing?", stub)
+    assert res["refused"] is False and res["grounded"] is True
+    assert res["answer"].startswith("The Growth plan costs $49")
+
+
 def test_help_intent_returns_guide_without_llm(sample_ws):
     docs = sample_ws.list_documents()
     stub = StubLLM("should not be called")

@@ -107,6 +107,9 @@ class Settings:
     jev_threshold: float = 0.5
     jev_cli: str | None = None
     typesafe_api_key: str | None = None
+    # public demo profile (read-only portfolio corpus)
+    demo_mode: bool = False
+    demo_docs_dir: Path = ROOT / "portfolio-docs"
     # housekeeping
     audit_max_bytes: int = 5 * 1024 * 1024
 
@@ -141,6 +144,8 @@ class Settings:
             jev_threshold=_env_float("ASKMYDOCS_JEV_THRESHOLD", 0.5),
             jev_cli=(os.getenv("ASKMYDOCS_JEV_CLI") or "").strip() or None,
             typesafe_api_key=(os.getenv("TYPESAFE_API_KEY") or "").strip() or None,
+            demo_mode=_env_bool("ASKMYDOCS_DEMO_MODE", False),
+            demo_docs_dir=Path(os.getenv("ASKMYDOCS_DEMO_DOCS", str(ROOT / "portfolio-docs"))),
         )
 
     # ------------------------------------------------------------------ helpers
@@ -180,10 +185,16 @@ class Settings:
         if self.admin_key and any(k == self.admin_key for k in self.api_keys):
             warnings.append("ASKMYDOCS_ADMIN_KEY duplicates an API key; use a separate admin key.")
         if self.environment in ("production", "prod"):
-            if not self.api_keys:
+            if self.demo_mode:
+                # Public demo: visitor endpoints are public, but admin endpoints still need a key.
+                if not self.api_keys and not self.admin_key:
+                    problems.append("ASKMYDOCS_DEMO_MODE in production requires ASKMYDOCS_ADMIN_KEY (or ASKMYDOCS_API_KEYS)")
+            elif not self.api_keys:
                 problems.append("ASKMYDOCS_API_KEYS must be set when ASKMYDOCS_ENV=production")
-            if not self.admin_key:
+            if not self.admin_key and not self.demo_mode:
                 warnings.append("ASKMYDOCS_ADMIN_KEY is not set; the first API key will also act as the admin key.")
+        if self.demo_mode and not Path(self.demo_docs_dir).is_dir():
+            problems.append(f"ASKMYDOCS_DEMO_DOCS directory not found: {self.demo_docs_dir}")
         if problems:
             raise ValueError("Invalid AskMyDocs configuration: " + "; ".join(problems))
         return warnings
