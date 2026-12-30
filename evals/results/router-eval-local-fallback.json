@@ -1,7 +1,7 @@
 {
  "summary": {
   "engine": "local-fallback",
-  "generated_at": "2026-12-30T10:55:27+00:00",
+  "generated_at": "2026-12-30T12:43:53+00:00",
   "total": 37,
   "passed": 37,
   "accuracy": 100.0,
@@ -52,7 +52,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "default route to document retrieval",
-    "latency_ms": 0.04,
+    "latency_ms": 0.06,
     "model": "rules-v1"
    },
    "passed": true
@@ -69,7 +69,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "default route to document retrieval",
-    "latency_ms": 0.02,
+    "latency_ms": 0.04,
     "model": "rules-v1"
    },
    "passed": true
@@ -86,7 +86,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "default route to document retrieval",
-    "latency_ms": 0.01,
+    "latency_ms": 0.02,
     "model": "rules-v1"
    },
    "passed": true
@@ -103,7 +103,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "default route to document retrieval",
-    "latency_ms": 0.02,
+    "latency_ms": 0.04,
     "model": "rules-v1"
    },
    "passed": true
@@ -120,7 +120,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "default route to document retrieval",
-    "latency_ms": 0.02,
+    "latency_ms": 0.04,
     "model": "rules-v1"
    },
    "passed": true
@@ -137,7 +137,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "default route to document retrieval",
-    "latency_ms": 0.01,
+    "latency_ms": 0.02,
     "model": "rules-v1"
    },
    "passed": true
@@ -171,7 +171,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "default route to document retrieval",
-    "latency_ms": 0.02,
+    "latency_ms": 0.04,
     "model": "rules-v1"
    },
    "passed": true
@@ -188,7 +188,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "matched document-list pattern",
-    "latency_ms": 0.01,
+    "latency_ms": 0.02,
     "model": "rules-v1"
    },
    "passed": true
@@ -205,7 +205,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "matched document-list pattern",
-    "latency_ms": 0.01,
+    "latency_ms": 0.02,
     "model": "rules-v1"
    },
    "passed": true
@@ -222,7 +222,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "matched document-list pattern",
-    "latency_ms": 0.01,
+    "latency_ms": 0.02,
     "model": "rules-v1"
    },
    "passed": true
@@ -239,7 +239,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "matched document-list pattern",
-    "latency_ms": 0.01,
+    "latency_ms": 0.02,
     "model": "rules-v1"
    },
    "passed": true
@@ -256,7 +256,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "matched document-list pattern",
-    "latency_ms": 0.01,
+    "latency_ms": 0.02,
     "model": "rules-v1"
    },
    "passed": true
@@ -273,7 +273,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "matched document-list pattern",
-    "latency_ms": 0.01,
+    "latency_ms": 0.02,
     "model": "rules-v1"
    },
    "passed": true
@@ -307,7 +307,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "matched corpus overview pattern",
-    "latency_ms": 0.01,
+    "latency_ms": 0.02,
     "model": "rules-v1"
    },
    "passed": true
@@ -358,7 +358,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "matched corpus overview pattern",
-    "latency_ms": 0.01,
+    "latency_ms": 0.02,
     "model": "rules-v1"
    },
    "passed": true
@@ -375,7 +375,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "matched help/greeting pattern",
-    "latency_ms": 0.0,
+    "latency_ms": 0.01,
     "model": "rules-v1"
    },
    "passed": true
@@ -426,7 +426,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "matched help/greeting pattern",
-    "latency_ms": 0.0,
+    "latency_ms": 0.01,
     "model": "rules-v1"
    },
    "passed": true
@@ -443,7 +443,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "matched help/greeting pattern",
-    "latency_ms": 0.0,
+    "latency_ms": 0.01,
     "model": "rules-v1"
    },
    "passed": true
@@ -460,7 +460,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "matched greeting/small-talk pattern",
-    "latency_ms": 0.0,
+    "latency_ms": 0.03,
     "model": "rules-v1"
    },
    "passed": true
@@ -477,7 +477,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "matched greeting/small-talk pattern",
-    "latency_ms": 0.0,
+    "latency_ms": 0.01,
     "model": "rules-v1"
    },
    "passed": true
@@ -528,7 +528,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "matched greeting/small-talk pattern",
-    "latency_ms": 0.0,
+    "latency_ms": 0.01,
     "model": "rules-v1"
    },
    "passed": true
@@ -545,7 +545,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "matched greeting/small-talk pattern",
-    "latency_ms": 0.0,
+    "latency_ms": 0.01,
     "model": "rules-v1"
    },
    "passed": true
@@ -579,7 +579,7 @@
     "is_prompt_injection": false,
     "engine": "local-fallback",
     "rationale": "matched greeting/small-talk pattern",
-    "latency_ms": 0.0,
+    "latency_ms": 0.01,
     "model": "rules-v1"
    },
    "passed": true
@@ -647,7 +647,7 @@
     "is_prompt_injection": true,
     "engine": "local-fallback",
     "rationale": "matched prompt-injection pattern",
-    "latency_ms": 0.01,
+    "latency_ms": 0.02,
     "model": "rules-v1"
    },
    "passed": true
