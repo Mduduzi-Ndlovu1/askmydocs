@@ -5,7 +5,6 @@
   {
    "id": "q01",
    "category": "answerable",
-   "suggested": true,
    "question": "Who is Mduduzi Ndlovu?",
    "expected_docs": [
     "01-profile.md",
@@ -236,7 +235,6 @@
   {
    "id": "q15",
    "category": "answerable",
-   "suggested": true,
    "question": "How does AskMyDocs handle prompt injection?",
    "expected_docs": [
     "03-askmydocs-overview.md",
@@ -257,7 +255,6 @@
   {
    "id": "q16",
    "category": "answerable",
-   "suggested": true,
    "question": "What is the jev router and how does it work?",
    "expected_docs": [
     "04-askmydocs-engineering.md",
@@ -418,7 +415,8 @@
      "pwa",
      "progressive web"
     ]
-   ]
+   ],
+   "suggested": true
   },
   {
    "id": "q25",
@@ -476,7 +474,6 @@
   {
    "id": "q28",
    "category": "answerable",
-   "suggested": true,
    "question": "How can I contact Mduduzi?",
    "expected_docs": [
     "08-contact.md",
@@ -550,7 +547,6 @@
   {
    "id": "q33",
    "category": "answerable",
-   "suggested": true,
    "question": "What are Mduduzi's greatest strengths?",
    "expected_docs": [
     "07-faq.md",
@@ -597,7 +593,6 @@
   {
    "id": "q35",
    "category": "answerable",
-   "suggested": true,
    "question": "What is Mduduzi's experience with financial systems or payments?",
    "expected_docs": [
     "07-faq.md",
