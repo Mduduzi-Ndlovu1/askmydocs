@@ -10,7 +10,7 @@ ActionDesk is a tool-using LLM agent built around a newsroom metaphor: requests 
 Tastemap is a full-stack restaurant tracking and ranking application built with Next.js, TypeScript, Prisma, PostgreSQL and Clerk authentication. It features head-to-head ranking, a social graph (follow, feed, likes and comments), freemium usage limits and PWA support for home-screen install. Live app: tastemap-pi.vercel.app. Code: github.com/Mduduzi-Ndlovu1/tastemap.
 
 ## Gradient
-Gradient is a micromobility route planner and route lab — an offline-capable progressive web app (PWA) that tells riders whether their battery will survive a route. It scores climbs, braking and range with vehicle-aware physics for e-skates, e-bikes, e-scooters, EUC and human-powered rides, shows the verdict on an interactive map, and includes a draw-a-route mode, saved places, live ride recording, ride history and segment stats. Code: github.com/Mduduzi-Ndlovu1/gradient.
+Gradient is a micromobility route planner and route lab — an offline-capable progressive web app (PWA) that tells riders whether their battery will survive a route. It scores climbs, braking and range with vehicle-aware physics for e-skates, e-bikes, e-scooters, EUC and human-powered rides, shows the verdict on an interactive map, and includes a draw-a-route mode, saved places, live ride recording, ride history and segment stats. Live app: mduduzi-ndlovu1.github.io/gradient. Code: github.com/Mduduzi-Ndlovu1/gradient.
 ## Responsible Gaming
 Responsible Gaming is a Chrome extension written in TypeScript for responsible gaming practices: budget limits, spending tracking and quick access to support resources. Code: github.com/Mduduzi-Ndlovu1/responsible-gaming.
 

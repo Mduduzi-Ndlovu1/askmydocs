@@ -2,7 +2,7 @@
  "version": 1,
  "model": "qwen3:4b-instruct",
  "app_version": "1.1.0",
- "generated_at": "2026-12-31T09:02:02+00:00",
+ "generated_at": "2026-12-31T09:27:46+00:00",
  "corpus": [
   "01-profile.md",
   "02-cv-public.md",
@@ -903,7 +903,7 @@
    "question": "What other projects has Mduduzi built?",
    "category": "answerable",
    "suggested": false,
-   "answer": "Mduduzi has built Tastemap, a full-stack restaurant tracking and ranking app, Gradient, a micromobility route planner and route lab, and Responsible Gaming, a TypeScript Chrome extension for responsible gaming [1]. These projects are available on his GitHub profile at github.com/Mduduzi-Ndlovu1 [1, 2].",
+   "answer": "Mduduzi has built Tastemap, a full-stack restaurant tracking and ranking app, Gradient, a micromobility route planner and route lab, and Responsible Gaming, a TypeScript Chrome extension for responsible gaming [1]. These projects are available on his GitHub repository at github.com/Mduduzi-Ndlovu1 [1, 2].",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -931,7 +931,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 24962.9,
+   "latency_ms": 31641.0,
    "score": {
     "passed": true,
     "correct": true,
@@ -984,7 +984,7 @@
    "question": "What is Gradient?",
    "category": "answerable",
    "suggested": false,
-   "answer": "Gradient is a micromobility route planner and route lab built as an offline-capable progressive web app (PWA) that scores climbs, braking, and range for e-skates, e-bikes, e-scooters, EUC, and human-powered rides, showing the verdict on an interactive map with a draw-a-route mode, saved places, live ride recording, ride history, and segment stats [1]. It is developed by Mduduzi Ndlovu and available at github.com/Mduduzi-Ndlovu1/gradient [2, 4].",
+   "answer": "Gradient is a micromobility route planner and route lab built as an offline-capable progressive web app (PWA) that scores climbs, braking, and range for e-skates, e-bikes, e-scooters, EUC, and human-powered rides, with an interactive map, ride recording, history, and segment stats [1, 2, 3]. It enables riders to determine if their battery will survive a route using vehicle-aware physics [1]. The live app is available at mduduzi-ndlovu1.github.io/gradient [1, 2, 3].",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -1007,7 +1007,7 @@
      "snippet": "Selected projects\nstaurant tracking and ranking app (Next.js, TypeScript, Prisma, PostgreSQL, Clerk auth). Live at tastemap-pi.vercel.app. - **Gradient** — micromobility route planner and route lab built as an offline-capable PWA: scores climbs, braking and range for e-skates, e-bikes and more, with…"
     },
     {
-     "index": 4,
+     "index": 3,
      "filename": "07-faq.md",
      "doc_title": "Frequently Asked Questions",
      "section": "What other projects has Mduduzi built?",
@@ -1019,7 +1019,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 32309.5,
+   "latency_ms": 34147.4,
    "score": {
     "passed": true,
     "correct": true,
