@@ -52,7 +52,7 @@ machine; TypeSafe is optional and, when enabled, receives only the question text
   only from environment variables (or a git-ignored `.env` loaded at startup); no
   credentials in source code or git history, guarded by `tests/test_secret_hygiene.py`.
 - **"Ask my portfolio" + public demo profile** — this repo powers the interactive assistant
-  on the portfolio site: 38 recruiter questions (including why-hire, strengths, Go, financial systems and other sales/objection questions) precomputed with the real pipeline over the
+  on the portfolio site: 40 recruiter questions (including why-hire, strengths, Go, financial systems, ActionDesk, AI agents and other sales/objection questions) precomputed with the real pipeline over the
   public `portfolio-docs/` corpus (Mode A, static GitHub Pages), plus a read-only hosted
   demo profile (`ASKMYDOCS_DEMO_MODE=true`) that lets the widget switch to live answers
   (Mode B) with one config line. See [`docs/PORTFOLIO-ASSISTANT.md`](docs/PORTFOLIO-ASSISTANT.md).
@@ -337,7 +337,7 @@ askmydocs/
 │  ├─ metrics.py       deterministic scoring + summarisation
 │  ├─ run.py           runs models, writes EVAL-REPORT.md + CSV/JSON
 │  ├─ router_eval.py   labelled jev router evaluation (local / typesafe)
-│  ├─ portfolio/       questions.json (38 recruiter questions) + portfolio_qa.json (precomputed answers)
+│  ├─ portfolio/       questions.json (40 recruiter questions) + portfolio_qa.json (precomputed answers)
 │  └─ results/         per-model QA results, router results
 ├─ portfolio-docs/     8 public portfolio documents (redacted CV, profile, AskMyDocs deep dives, FAQ)
 ├─ sample-docs/        7-document NovaDesk knowledge base (incl. an injection trap)

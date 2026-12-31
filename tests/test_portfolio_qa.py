@@ -105,3 +105,5 @@ def test_precomputed_qa_has_no_sensitive_personal_data_or_secrets():
     assert "askmydocs" in by_id["q12"]["answer"].lower() and by_id["q12"]["citations"]
     assert by_id["q30"]["refused"] is True
     assert by_id["q31"]["flagged"] is True
+    assert "actiondesk" in by_id["q39"]["answer"].lower()
+    assert by_id["q40"]["category"] == "answerable"

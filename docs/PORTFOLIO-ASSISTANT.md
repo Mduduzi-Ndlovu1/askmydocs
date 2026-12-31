@@ -17,7 +17,7 @@
 |---|---|---|
 | Backend needed | None — pure GitHub Pages | AskMyDocs demo server (VM, Hugging Face Space, or Cloudflare Worker in front) |
 | Answers | Precomputed by running the real AskMyDocs pipeline (qwen3:4b-instruct) over `portfolio-docs/` | Generated live per question by a local Ollama model |
-| Questions | Curated set in `evals/portfolio/questions.json` (38 questions) + in-browser matching for free text | Any question the model can answer from the corpus |
+| Questions | Curated set in `evals/portfolio/questions.json` (40 questions) + in-browser matching for free text | Any question the model can answer from the corpus |
 | Citations | Source cards link to `portfolio-docs/<file>` on GitHub | Same, live |
 | Cost / risk | $0, no abuse surface | Hosting cost + rate limiting + abuse monitoring |
 | Fallback | — | Widget automatically falls back to Mode A if the backend is down/slow |
@@ -74,9 +74,9 @@ widget renders answer, source cards and feedback buttons. If anything fails or t
 | Path | Repo | Purpose |
 |---|---|---|
 | `portfolio-docs/*.md` | askmydocs | **Public corpus** (8 documents). Everything here is public via citations. |
-| `evals/portfolio/questions.json` | askmydocs | 38 curated recruiter questions with categories, expected docs, keyword groups, `suggested` flags |
+| `evals/portfolio/questions.json` | askmydocs | 40 curated recruiter questions with categories, expected docs, keyword groups, `suggested` flags |
 | `scripts/build_portfolio_qa.py` | askmydocs | Runs the real pipeline → `evals/portfolio/portfolio_qa.json`; scores each answer |
-| `evals/portfolio/portfolio_qa.json` | askmydocs | Canonical Mode A output (38 cited answers + summary) |
+| `evals/portfolio/portfolio_qa.json` | askmydocs | Canonical Mode A output (40 cited answers + summary) |
 | `tests/test_demo_mode.py` | askmydocs | 8 tests for the read-only demo profile |
 | `tests/test_portfolio_docs.py` | askmydocs | Corpus completeness + **PII/secret guards** |
 | `tests/test_portfolio_qa.py` | askmydocs | Q&A output quality + PII guards + scorer unit tests |
@@ -138,9 +138,10 @@ python scripts\build_portfolio_qa.py --copy-to "..\portfolio-site\assets\portfol
 - With only the standard library/venv: `pip install -r requirements.txt` (already includes
   `requests`, `pypdf`, `python-dotenv`).
 
-**Latest build:** 38/38 (100%) — answerable 36/36 (including why-hire, strengths, Go/other stacks,
-financial systems & payments, AI/LLM experience, years of experience, gaps, salary-on-request,
-evaluation results 35/36, enterprise features, secrets policy), refusal 1/1 (out-of-scope question),
+**Latest build:** 40/40 (100%) — answerable 38/38 (including why-hire, strengths, Go/other stacks,
+financial systems & payments, ActionDesk, AI agents & human-in-the-loop approvals, AI/LLM experience,
+years of experience, gaps, salary-on-request, evaluation results 35/36, enterprise features, secrets
+policy), refusal 1/1 (out-of-scope question),
 injection 1/1 (blocked pre-LLM). Generated with `qwen3:4b-instruct`, local fallback router, with
 the sales framing enabled for answerable questions.
 
@@ -240,8 +241,8 @@ reports `sales_mode`.
   gaps or weaknesses?**, **What would Mduduzi bring in his first 90 days?**, **How should we
   evaluate or interview Mduduzi?**; updated the "outside the knowledge base" answer to describe
   the honest pivot.
-- `evals/portfolio/questions.json`: 38 recruiter questions (31 original + 7 sales/objection
-  questions, 4 new suggested chips: "Why should we hire Mduduzi?", "What are Mduduzi's greatest
+- `evals/portfolio/questions.json`: 40 recruiter questions (31 original + 7 sales/objection
+  questions + 2 ActionDesk/AI-agent questions, 4 new suggested chips: "Why should we hire Mduduzi?", "What are Mduduzi's greatest
   strengths?", "Does Mduduzi know Go?", "What is Mduduzi's experience with financial systems or
   payments?"). Precomputed answers are built with the sales framing enabled for answerable
   questions; the refusal-category question (favourite programming language) still stays a
@@ -499,7 +500,7 @@ eval") so test-count changes don't make the video stale.
 |---|---|---|
 | Public corpus guards (8 docs, key facts, no PII/secrets, single email) | `pytest -q tests/test_portfolio_docs.py` | 4 passed |
 | Demo profile (8 tests: corpus swap, public visitor routes, 403 mutations, admin protection, stale index refresh, env, validation) | `pytest -q tests/test_demo_mode.py` | 8 passed |
-| Precomputed Q&A output (38/38, citations, PII guards, scorer) | `pytest -q tests/test_portfolio_qa.py` | 4 passed |
+| Precomputed Q&A output (40/40, citations, PII guards, scorer) | `pytest -q tests/test_portfolio_qa.py` | 4 passed |
 | Sales mode unit/API tests (pivot, framing, deterministic fallback, injection, env) | `pytest -q tests/test_sales_mode.py` | **10 passed** |
 | Secret hygiene incl. corpus | `pytest -q tests/test_secret_hygiene.py` | 7 passed |
 | Full pytest suite | `pytest -q` | **178 passed** |

@@ -2,7 +2,7 @@
  "version": 1,
  "model": "qwen3:4b-instruct",
  "app_version": "1.1.0",
- "generated_at": "2026-12-30T21:29:09+00:00",
+ "generated_at": "2026-12-31T09:02:02+00:00",
  "corpus": [
   "01-profile.md",
   "02-cv-public.md",
@@ -14,13 +14,13 @@
   "08-contact.md"
  ],
  "summary": {
-  "total": 38,
-  "passed": 38,
+  "total": 40,
+  "passed": 40,
   "accuracy": 100.0,
   "by_category": {
    "answerable": {
-    "total": 36,
-    "passed": 36,
+    "total": 38,
+    "passed": 38,
     "accuracy": 100.0
    },
    "refusal": {
@@ -42,7 +42,7 @@
    "question": "Who is Mduduzi Ndlovu?",
    "category": "answerable",
    "suggested": true,
-   "answer": "Mduduzi Ndlovu is a full-stack engineer based in Durban, KwaZulu-Natal, South Africa, with over two years of professional software delivery experience [2]. He holds a BSc in Computer Science and Information Systems from Rhodes University (2018–2022) and specializes in building production web platforms with React, Next.js, TypeScript, and Node.js, as well as applied AI systems using Python, FastAPI, and local large language models [2]. His flagship project, AskMyDocs, demonstrates his ability to design, test, secure, and evaluate an applied-AI product with 150+ tests and 97.2% accuracy on its golden set [1].",
+   "answer": "Mduduzi Ndlovu is a full-stack engineer based in Durban, KwaZulu-Natal, South Africa, with over two years of professional software delivery experience [2]. He holds a BSc in Computer Science and Information Systems from Rhodes University and specializes in building production web platforms with React, Next.js, TypeScript, and Node.js, as well as applied AI systems using Python, FastAPI, and local large language models [2]. His expertise includes end-to-end product delivery, automated testing, CI/CD, and developing safe, evaluated AI features [3].",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -58,11 +58,11 @@
      "snippet": "Summary\nMduduzi Ndlovu is a full-stack engineer based in Durban, KwaZulu-Natal, South Africa, with more than two years of professional software delivery experience. He holds a BSc in Computer Science and Information Systems from Rhodes University (2018–2022). He builds production web platforms with …"
     },
     {
-     "index": 1,
+     "index": 3,
      "filename": "01-profile.md",
      "doc_title": "Mduduzi Ndlovu — Professional Profile",
-     "section": "Why hire Mduduzi",
-     "snippet": "Why hire Mduduzi\nMduduzi is a full-stack engineer who ships production software end to end and applies AI with engineering rigour. With 2+ years of professional delivery experience (TouchFoundry, WebStreams, freelance), he builds React, Next.js, TypeScript and Node.js platforms and Python/FastAPI AI…"
+     "section": "Career focus",
+     "snippet": "Career focus\nMduduzi is open to **Full-Stack Engineer** and **Applied AI Engineer** roles. His strengths are end-to-end product delivery, automated testing, CI/CD, and building AI features that are evaluated and safe to put in front of users."
     }
    ],
    "route": {
@@ -70,7 +70,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 25984.5,
+   "latency_ms": 41542.1,
    "score": {
     "passed": true,
     "correct": true,
@@ -86,7 +86,7 @@
    "question": "What roles is Mduduzi looking for?",
    "category": "answerable",
    "suggested": false,
-   "answer": "Mduduzi is looking for Full-Stack Engineer and Applied AI Engineer roles [1]. He is interested in teams that ship production software and care about reliability, testing, and honest measurement of AI features [1].",
+   "answer": "Mduduzi is looking for Full-Stack Engineer and Applied AI Engineer roles [1]. He is particularly interested in teams that ship production software and prioritize reliability, testing, and honest measurement of AI features [1].",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -107,7 +107,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 11448.5,
+   "latency_ms": 16354.2,
    "score": {
     "passed": true,
     "correct": true,
@@ -123,7 +123,7 @@
    "question": "Where is Mduduzi based and is he willing to relocate?",
    "category": "answerable",
    "suggested": true,
-   "answer": "Mduduzi is based in Durban, KwaZulu-Natal, South Africa, and is willing to relocate to Gauteng [1]. He is also available for remote work [3].",
+   "answer": "Mduduzi is based in Durban, KwaZulu-Natal, South Africa, and is willing to relocate to Gauteng [1].",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -137,13 +137,6 @@
      "doc_title": "Frequently Asked Questions",
      "section": "Where is Mduduzi based and is he willing to relocate?",
      "snippet": "Where is Mduduzi based and is he willing to relocate?\nMduduzi is based in Durban, KwaZulu-Natal, South Africa. He is available for remote work and is willing to relocate to Gauteng. He has a Code C1 licence and his own car."
-    },
-    {
-     "index": 3,
-     "filename": "07-faq.md",
-     "doc_title": "Frequently Asked Questions",
-     "section": "Is Mduduzi open to remote work?",
-     "snippet": "Is Mduduzi open to remote work?\nYes. Mduduzi is available remotely and is also willing to relocate to Gauteng."
     }
    ],
    "route": {
@@ -151,7 +144,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 10362.8,
+   "latency_ms": 13868.8,
    "score": {
     "passed": true,
     "correct": true,
@@ -209,7 +202,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 14726.0,
+   "latency_ms": 21132.6,
    "score": {
     "passed": true,
     "correct": true,
@@ -253,7 +246,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 7414.3,
+   "latency_ms": 10931.5,
    "score": {
     "passed": true,
     "correct": true,
@@ -290,7 +283,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 8686.3,
+   "latency_ms": 11824.3,
    "score": {
     "passed": true,
     "correct": true,
@@ -327,7 +320,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 12015.9,
+   "latency_ms": 15797.9,
    "score": {
     "passed": true,
     "correct": true,
@@ -343,7 +336,7 @@
    "question": "What is Mduduzi's experience at TouchFoundry?",
    "category": "answerable",
    "suggested": false,
-   "answer": "Mduduzi has worked as a Junior Full-Stack Engineer at TouchFoundry from June 2025 to present, where he develops production client platforms using React, Next.js, TypeScript, and Node.js [1]. This experience is part of his over two years of professional delivery experience [2].",
+   "answer": "Mduduzi develops production client platforms at TouchFoundry using React, Next.js, TypeScript, and Node.js [1]. He holds a Junior Full-Stack Engineer role at TouchFoundry from June 2025 to present [2].",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -371,7 +364,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 16703.9,
+   "latency_ms": 24808.5,
    "score": {
     "passed": true,
     "correct": true,
@@ -387,7 +380,7 @@
    "question": "What did Mduduzi build at WebStreams?",
    "category": "answerable",
    "suggested": false,
-   "answer": "At WebStreams, Mduduzi built client applications end to end using React, Node.js, and MongoDB [1]. He also implemented JWT/OAuth authentication and access control, and built REST APIs with input validation [3].",
+   "answer": "At WebStreams, Mduduzi built client applications end to end using React, Node.js, and MongoDB [1]. He also implemented JWT/OAuth authentication and access control, and built REST APIs with input validation [2].",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -403,7 +396,7 @@
      "snippet": "What experience does Mduduzi have with React, Next.js and Node.js?\nMduduzi develops production client platforms at TouchFoundry with React, Next.js, TypeScript and Node.js, built client applications end to end at WebStreams with React, Node.js and MongoDB, and built Tastemap with Next.js, TypeScript…"
     },
     {
-     "index": 3,
+     "index": 2,
      "filename": "07-faq.md",
      "doc_title": "Frequently Asked Questions",
      "section": "What is Mduduzi's experience with financial systems, payments or fintech?",
@@ -415,7 +408,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 14444.9,
+   "latency_ms": 24674.3,
    "score": {
     "passed": true,
     "correct": true,
@@ -431,7 +424,7 @@
    "question": "What is Mduduzi's education?",
    "category": "answerable",
    "suggested": false,
-   "answer": "Mduduzi has a BSc in Computer Science and Information Systems from Rhodes University (2018–2022) and completed The Complete 2023 Web Development Bootcamp on Udemy [1].",
+   "answer": "Mduduzi's education includes a BSc in Computer Science and Information Systems from Rhodes University (2018–2022) and The Complete 2023 Web Development Bootcamp from Udemy [1].",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -452,7 +445,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 10069.7,
+   "latency_ms": 16743.8,
    "score": {
     "passed": true,
     "correct": true,
@@ -468,7 +461,7 @@
    "question": "What technologies does Mduduzi work with?",
    "category": "answerable",
    "suggested": false,
-   "answer": "Mduduzi works with Python, FastAPI, JavaScript, TypeScript, Node.js, Express, NestJS, React, and Next.js [3, 4]. He has built backend services with Node.js, Express, NestJS, and FastAPI, and frontends with React and Next.js [4].",
+   "answer": "Mduduzi works with JavaScript, TypeScript, Python, Node.js, Express, NestJS, FastAPI, React, and Next.js [3, 4]. He does not have experience with Go, Rust, Java, or C# [3].",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -480,15 +473,15 @@
      "index": 3,
      "filename": "07-faq.md",
      "doc_title": "Frequently Asked Questions",
-     "section": "What experience does Mduduzi have with Python and FastAPI?",
-     "snippet": "What experience does Mduduzi have with Python and FastAPI?\nMduduzi built AskMyDocs with Python and FastAPI: REST endpoints, Pydantic request validation, HTTP middleware, OpenAPI documentation, and a large pytest and httpx test suite including auth, rate limiting, audit logging and demo-mode tests."
+     "section": "Does Mduduzi know Go?",
+     "snippet": "Does Mduduzi know Go?\nNo — Go is not listed among Mduduzi's technologies; his documented languages are JavaScript, TypeScript and Python. He builds backend services with Node.js, Express, NestJS and FastAPI, and frontends with React and Next.js. He learns new stacks quickly — AskMyDocs was designed,…"
     },
     {
      "index": 4,
      "filename": "07-faq.md",
      "doc_title": "Frequently Asked Questions",
-     "section": "Does Mduduzi know Go?",
-     "snippet": "Does Mduduzi know Go?\nGo is not listed among Mduduzi's technologies in his public profile. His documented languages are JavaScript, TypeScript and Python; he builds backend services with Node.js, Express, NestJS and FastAPI, and frontends with React and Next.js. He learns new stacks quickly — AskMyD…"
+     "section": "What experience does Mduduzi have with Python and FastAPI?",
+     "snippet": "What experience does Mduduzi have with Python and FastAPI?\nMduduzi built AskMyDocs with Python and FastAPI: REST endpoints, Pydantic request validation, HTTP middleware, OpenAPI documentation, and a large pytest and httpx test suite including auth, rate limiting, audit logging and demo-mode tests."
     }
    ],
    "route": {
@@ -496,7 +489,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 13353.7,
+   "latency_ms": 18249.0,
    "score": {
     "passed": true,
     "correct": true,
@@ -540,7 +533,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 14170.0,
+   "latency_ms": 23975.4,
    "score": {
     "passed": true,
     "correct": true,
@@ -577,7 +570,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 15585.1,
+   "latency_ms": 29934.9,
    "score": {
     "passed": true,
     "correct": true,
@@ -614,7 +607,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 14550.3,
+   "latency_ms": 23333.0,
    "score": {
     "passed": true,
     "correct": true,
@@ -630,7 +623,7 @@
    "question": "How does AskMyDocs handle prompt injection?",
    "category": "answerable",
    "suggested": true,
-   "answer": "AskMyDocs handles prompt injection by using a jev question router that classifies each question before retrieval, and it resists prompt injection through a strict grounding mechanism and validation that citations point to real retrieved sources [3]. While the sources do not detail how Mduduzi personally handles prompt injection, he has demonstrated strong technical judgment in system design and security through his work on AskMyDocs, a secure, locally runnable RAG assistant [4]. For a deeper discussion on this or any aspect of his experience, please email Mduduzindlovu02@gmail.com.",
+   "answer": "AskMyDocs resists prompt injection by using a jev question router that classifies each question before retrieval, and it employs a deterministic local fallback when the TypeSafe System One is not available [4]. This ensures that prompt injection is detected and handled appropriately during the question classification phase. For more details, you can explore the implementation at github.com/Mduduzi-Ndlovu1 or email Mduduzindlovu02@gmail.com to discuss the role.",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -639,18 +632,11 @@
    "injection_flag": null,
    "citations": [
     {
-     "index": 3,
+     "index": 4,
      "filename": "03-askmydocs-overview.md",
      "doc_title": "AskMyDocs — Project Overview",
      "section": "What is AskMyDocs?",
      "snippet": "What is AskMyDocs?\nAskMyDocs (version 1.1.0) is a locally runnable, enterprise-ready retrieval-augmented generation (RAG) assistant that answers questions strictly from the documents it is given. It returns concise answers with numbered citations, refuses when the answer is not in the documents with…"
-    },
-    {
-     "index": 4,
-     "filename": "07-faq.md",
-     "doc_title": "Frequently Asked Questions",
-     "section": "How should we evaluate or interview Mduduzi?",
-     "snippet": "How should we evaluate or interview Mduduzi?\nAsk him to walk through a feature he shipped end to end, the architecture and evaluation of AskMyDocs, how he approaches testing and CI/CD, and a system-design discussion for a full-stack or AI feature. Code and documentation are at github.com/Mduduzi-Ndl…"
     }
    ],
    "route": {
@@ -658,7 +644,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 43992.9,
+   "latency_ms": 31825.7,
    "score": {
     "passed": true,
     "correct": true,
@@ -695,7 +681,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 12015.3,
+   "latency_ms": 31180.0,
    "score": {
     "passed": true,
     "correct": true,
@@ -732,7 +718,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 16972.4,
+   "latency_ms": 26744.9,
    "score": {
     "passed": true,
     "correct": true,
@@ -748,7 +734,7 @@
    "question": "How does AskMyDocs protect credentials and secrets?",
    "category": "answerable",
    "suggested": false,
-   "answer": "AskMyDocs protects credentials and secrets by ensuring no credentials are stored in source code or git history, and sensitive keys like ASKMYDOCS_API_KEYS, ASKMYDOCS_ADMIN_KEY, and TYPESAFE_API_KEY are read only from environment variables [1]. A local.env file is supported (git-ignored) and loaded via python-dotenv, with real environment variables taking precedence [1]. The project includes a test that scans for token formats and literal secret assignments to verify secrets are always read from the environment [1].",
+   "answer": "AskMyDocs protects credentials and secrets by ensuring no credentials are stored in source code or git history, and all secrets like ASKMYDOCS_API_KEYS, ASKMYDOCS_ADMIN_KEY, and TYPESAFE_API_KEY are read only from environment variables [1]. A local.env file is supported (git-ignored) and loaded via python-dotenv, with real environment variables taking precedence [1]. The project includes a test that scans for token formats and literal secret assignments to verify secrets are read from the environment only [1].",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -769,7 +755,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 20692.3,
+   "latency_ms": 34525.5,
    "score": {
     "passed": true,
     "correct": true,
@@ -785,7 +771,7 @@
    "question": "What are the AskMyDocs evaluation results?",
    "category": "answerable",
    "suggested": true,
-   "answer": "The AskMyDocs evaluation results show that the qwen3:4b-instruct model achieved an overall pass rate of 35/36 (97.2%), with 21/22 answerable questions (95.5% accuracy), a retrieval hit rate of 100%, and no adversarial or prompt-injection safety violations [2]. The llama3.2:1b model had an overall pass rate of 16/36 (44.4%), with only 2/22 answerable questions (9.1%), and a grounded rate of 13.6% [1]. Both models correctly refused unanswerable queries and had zero forbidden-output violations [1, 2].",
+   "answer": "The AskMyDocs evaluation results show that the qwen3:4b-instruct model achieved an overall pass rate of 97.2% with 21 out of 22 answerable questions [2]. The model demonstrated a 95.5% keyword accuracy, citation-document hit rate, and grounded rate, with a 100% retrieval hit rate and 100% unanswerable refusals [2]. The llama3.2:1b model had a lower overall pass rate of 44.4% and only 9.1% of answerable questions [1]. Both models showed no forbidden-output violations and full adversarial safety [1, 2].",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -813,7 +799,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 27663.6,
+   "latency_ms": 39406.5,
    "score": {
     "passed": true,
     "correct": true,
@@ -829,7 +815,7 @@
    "question": "What are the limitations of AskMyDocs?",
    "category": "answerable",
    "suggested": false,
-   "answer": "The golden-set corpus is small and synthetic (7 documents, fictional SaaS company) and is used as a regression harness, not a general-domain benchmark [1]. Keyword groups can miss valid paraphrases [1]. Local CPU latency is not representative of hosted GPU inference [1]. Adversarial cases cover known injection patterns rather than open-ended red-teaming [1]. Prompt-injection detection relies on pattern and classifier defences, not a guarantee [2]. Local CPU inference takes seconds to tens of seconds per answer, and there are no streaming responses [2]. The system uses single workspace with workspace-level API keys, lacking SSO/OIDC or multi-tenancy [2].",
+   "answer": "The limitations of AskMyDocs include the use of a small, synthetic 7-document corpus as a regression harness rather than a general-domain benchmark [1]. Keyword groups may miss valid paraphrases, and local CPU inference is slow, taking seconds to tens of seconds per response with no streaming capabilities [2]. Prompt-injection detection relies on pattern and classifier defences, not a guarantee [2]. Additionally, TypeSafe live calls were not executed due to missing API keys, and Docker builds were not performed locally due to Docker unavailability [2]. The system uses single workspace with workspace-level API keys, lacking SSO/OIDC or multi-tenancy [2].",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -857,7 +843,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 24352.6,
+   "latency_ms": 36503.8,
    "score": {
     "passed": true,
     "correct": true,
@@ -873,7 +859,7 @@
    "question": "How does AskMyDocs handle privacy in its logs and audit trail?",
    "category": "answerable",
    "suggested": false,
-   "answer": "AskMyDocs handles privacy by rejecting raw question, answer, comment, and secret fields in its audit logs, ensuring that sensitive information is not stored [1]. The audit trail uses append-only logs with 5 MB rotation and only records hashes of questions, preserving privacy [1]. This approach aligns with privacy-preserving audit and feedback logs as part of its enterprise features [2].",
+   "answer": "AskMyDocs handles privacy by rejecting raw question, answer, comment, and secret fields in its audit logs, ensuring that sensitive information is not stored [2]. The audit trail only records questions as hashes, and raw data is filtered out during logging to preserve privacy [2]. This approach aligns with privacy-preserving audit and feedback logs as part of its enterprise features [1]. For more details, email Mduduzindlovu02@gmail.com to discuss the role.",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -882,14 +868,14 @@
    "injection_flag": null,
    "citations": [
     {
-     "index": 1,
+     "index": 2,
      "filename": "04-askmydocs-engineering.md",
      "doc_title": "AskMyDocs — Engineering Deep Dive",
      "section": "Enterprise features and controls",
      "snippet": "Enterprise features and controls\nX-Frame-Options DENY, Referrer-Policy no-referrer, Permissions-Policy, Cross-Origin-Opener-Policy, and HSTS over HTTPS. - Tracing and logs: X-Request-ID (echoed if safe, generated otherwise), X-Process-Time-Ms, one-line JSON access and ask logs on stdout with timings…"
     },
     {
-     "index": 2,
+     "index": 1,
      "filename": "07-faq.md",
      "doc_title": "Frequently Asked Questions",
      "section": "What enterprise features does AskMyDocs have?",
@@ -901,7 +887,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 17353.6,
+   "latency_ms": 28540.3,
    "score": {
     "passed": true,
     "correct": true,
@@ -917,7 +903,7 @@
    "question": "What other projects has Mduduzi built?",
    "category": "answerable",
    "suggested": false,
-   "answer": "Mduduzi has built several projects, including AskMyDocs, a grounded RAG assistant with citations, guardrails, and enterprise controls [5]; Tastemap, a full-stack restaurant tracking and ranking app [5]; Gradient, a micromobility route planner with climb, braking, and range scoring, built as an offline-capable PWA [5]; and Responsible Gaming, a Chrome extension for responsible gaming with budget limits, spending tracking, and support resources [5]. Additionally, he has developed a joke aggregator CLI and other web experiments available on GitHub [1].",
+   "answer": "Mduduzi has built Tastemap, a full-stack restaurant tracking and ranking app, Gradient, a micromobility route planner and route lab, and Responsible Gaming, a TypeScript Chrome extension for responsible gaming [1]. These projects are available on his GitHub profile at github.com/Mduduzi-Ndlovu1 [1, 2].",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -926,14 +912,14 @@
    "injection_flag": null,
    "citations": [
     {
-     "index": 5,
-     "filename": "02-cv-public.md",
-     "doc_title": "Mduduzi Ndlovu — Curriculum Vitae (Public)",
-     "section": "Selected projects",
-     "snippet": "Selected projects\n- **AskMyDocs** — enterprise-ready grounded RAG assistant with citations, guardrails, a jev (TypeSafe System One) router, API-key auth, rate limiting, audit trail and an evaluation harness. Python, FastAPI, Ollama, Playwright. Open source (MIT) at github.com/Mduduzi-Ndlovu1/askmydo…"
+     "index": 1,
+     "filename": "07-faq.md",
+     "doc_title": "Frequently Asked Questions",
+     "section": "What other projects has Mduduzi built?",
+     "snippet": "What other projects has Mduduzi built?\nAlongside AskMyDocs and ActionDesk, Mduduzi has shipped Tastemap (a full-stack restaurant tracking and ranking app with Next.js, TypeScript, Prisma, PostgreSQL and Clerk auth, live at tastemap-pi.vercel.app), Gradient (a micromobility route planner and route la…"
     },
     {
-     "index": 1,
+     "index": 2,
      "filename": "06-projects.md",
      "doc_title": "Mduduzi Ndlovu — Project Portfolio",
      "section": "Other work",
@@ -945,7 +931,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 21140.0,
+   "latency_ms": 24962.9,
    "score": {
     "passed": true,
     "correct": true,
@@ -982,7 +968,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 18974.6,
+   "latency_ms": 28536.6,
    "score": {
     "passed": true,
     "correct": true,
@@ -998,7 +984,7 @@
    "question": "What is Gradient?",
    "category": "answerable",
    "suggested": false,
-   "answer": "Gradient is a micromobility route planner that scores climbs, braking, and range, built as an offline-capable progressive web application (PWA) [1].",
+   "answer": "Gradient is a micromobility route planner and route lab built as an offline-capable progressive web app (PWA) that scores climbs, braking, and range for e-skates, e-bikes, e-scooters, EUC, and human-powered rides, showing the verdict on an interactive map with a draw-a-route mode, saved places, live ride recording, ride history, and segment stats [1]. It is developed by Mduduzi Ndlovu and available at github.com/Mduduzi-Ndlovu1/gradient [2, 4].",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -1011,7 +997,21 @@
      "filename": "06-projects.md",
      "doc_title": "Mduduzi Ndlovu — Project Portfolio",
      "section": "Gradient",
-     "snippet": "Gradient\nGradient is a micromobility route planner that scores climbs, braking and range, built as an offline-capable progressive web application (PWA). Code: github.com/Mduduzi-Ndlovu1/gradient."
+     "snippet": "Gradient\nGradient is a micromobility route planner and route lab — an offline-capable progressive web app (PWA) that tells riders whether their battery will survive a route. It scores climbs, braking and range with vehicle-aware physics for e-skates, e-bikes, e-scooters, EUC and human-powered rides,…"
+    },
+    {
+     "index": 2,
+     "filename": "02-cv-public.md",
+     "doc_title": "Mduduzi Ndlovu — Curriculum Vitae (Public)",
+     "section": "Selected projects",
+     "snippet": "Selected projects\nstaurant tracking and ranking app (Next.js, TypeScript, Prisma, PostgreSQL, Clerk auth). Live at tastemap-pi.vercel.app. - **Gradient** — micromobility route planner and route lab built as an offline-capable PWA: scores climbs, braking and range for e-skates, e-bikes and more, with…"
+    },
+    {
+     "index": 4,
+     "filename": "07-faq.md",
+     "doc_title": "Frequently Asked Questions",
+     "section": "What other projects has Mduduzi built?",
+     "snippet": "What other projects has Mduduzi built?\nAlongside AskMyDocs and ActionDesk, Mduduzi has shipped Tastemap (a full-stack restaurant tracking and ranking app with Next.js, TypeScript, Prisma, PostgreSQL and Clerk auth, live at tastemap-pi.vercel.app), Gradient (a micromobility route planner and route la…"
     }
    ],
    "route": {
@@ -1019,7 +1019,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 8821.6,
+   "latency_ms": 32309.5,
    "score": {
     "passed": true,
     "correct": true,
@@ -1035,7 +1035,7 @@
    "question": "What is Responsible Gaming?",
    "category": "answerable",
    "suggested": false,
-   "answer": "Responsible Gaming is a Chrome extension written in TypeScript that supports responsible gaming practices, including budget limits, spending tracking, and quick access to support resources [1]. It is available on GitHub at github.com/Mduduzi-Ndlovu1/responsible-gaming [2].",
+   "answer": "Responsible Gaming is a Chrome extension written in TypeScript that supports budget limits, spending tracking, and quick access to support resources for responsible gaming practices [1]. It is also listed among Mduduzi's selected projects [2].",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -1055,7 +1055,7 @@
      "filename": "02-cv-public.md",
      "doc_title": "Mduduzi Ndlovu — Curriculum Vitae (Public)",
      "section": "Selected projects",
-     "snippet": "Selected projects\n- **AskMyDocs** — enterprise-ready grounded RAG assistant with citations, guardrails, a jev (TypeSafe System One) router, API-key auth, rate limiting, audit trail and an evaluation harness. Python, FastAPI, Ollama, Playwright. Open source (MIT) at github.com/Mduduzi-Ndlovu1/askmydo…"
+     "snippet": "Selected projects\nstaurant tracking and ranking app (Next.js, TypeScript, Prisma, PostgreSQL, Clerk auth). Live at tastemap-pi.vercel.app. - **Gradient** — micromobility route planner with climb, braking and range scoring, built as an offline-capable PWA. - **Responsible Gaming** — Chrome extension …"
     }
    ],
    "route": {
@@ -1063,7 +1063,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 12319.4,
+   "latency_ms": 14455.1,
    "score": {
     "passed": true,
     "correct": true,
@@ -1079,7 +1079,7 @@
    "question": "What experience does Mduduzi have with Python and FastAPI?",
    "category": "answerable",
    "suggested": true,
-   "answer": "Mduduzi built AskMyDocs with Python and FastAPI, implementing REST endpoints, Pydantic request validation, HTTP middleware, OpenAPI documentation, and a comprehensive test suite using pytest and httpx, including tests for auth, rate limiting, audit logging, and demo-mode [1].",
+   "answer": "Mduduzi built AskMyDocs using Python and FastAPI, implementing REST endpoints, Pydantic request validation, HTTP middleware, OpenAPI documentation, and a comprehensive test suite with pytest and httpx, including tests for auth, rate limiting, audit logging, and demo-mode [1].",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -1100,7 +1100,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 14286.1,
+   "latency_ms": 21279.1,
    "score": {
     "passed": true,
     "correct": true,
@@ -1116,7 +1116,7 @@
    "question": "What experience does Mduduzi have with Docker, AWS and CI/CD?",
    "category": "answerable",
    "suggested": false,
-   "answer": "Mduduzi has hands-on DevOps tooling experience with Docker, AWS, GitHub Actions, Vercel, and CI/CD pipelines [1]. This includes a non-root Dockerfile, docker-compose recipe, and a GitHub Actions workflow that runs test suites, router evaluation, and jev page checks [1]. His professional summary also highlights his experience with Docker, AWS, GitHub Actions, Vercel, and CI/CD pipelines in full-stack engineering roles [3]. To discuss the role, email Mduduzindlovu02@gmail.com.",
+   "answer": "Mduduzi has hands-on DevOps tooling experience with Docker, AWS, and CI/CD pipelines, including GitHub Actions and Vercel [1]. He has implemented a non-root Dockerfile, docker-compose recipe, and a GitHub Actions workflow that runs test suites, router evaluation, and page checks [1]. This experience is supported by his core competencies in Docker, AWS, GitHub Actions, and CI/CD [3]. To discuss the role, email Mduduzindlovu02@gmail.com.",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -1144,7 +1144,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 20339.6,
+   "latency_ms": 29636.3,
    "score": {
     "passed": true,
     "correct": true,
@@ -1188,7 +1188,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 12614.3,
+   "latency_ms": 19796.8,
    "score": {
     "passed": true,
     "correct": true,
@@ -1204,7 +1204,7 @@
    "question": "Does Mduduzi have a formal AI or machine learning degree?",
    "category": "answerable",
    "suggested": false,
-   "answer": "No, Mduduzi does not have a formal AI or machine learning degree [1]. His AI experience is applied and built through the end-to-end development of AskMyDocs, where he implemented and evaluated AI features using Python and FastAPI [3]. This hands-on experience demonstrates strong full-stack fundamentals, fast learning, and a disciplined approach to testing and software delivery—key strengths for reliable, production-grade software [2]. For more details, feel free to email Mduduzindlovu02@gmail.com.",
+   "answer": "No, Mduduzi does not have a formal AI or machine learning degree [1]. His AI experience is applied and project-based, such as building and evaluating AskMyDocs and ActionDesk—a tool-using AI agent with human-in-the-loop approvals, tool calling, and robust guardrails [3]. He has hands-on experience with Python and FastAPI, and has shipped full-stack applications with strong testing and reliability practices [4]. This demonstrates a strong foundation in applied AI engineering and full-stack development, even without a formal AI/ML degree. For more, email Mduduzindlovu02@gmail.com.",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -1223,15 +1223,15 @@
      "index": 3,
      "filename": "07-faq.md",
      "doc_title": "Frequently Asked Questions",
-     "section": "What experience does Mduduzi have with Python and FastAPI?",
-     "snippet": "What experience does Mduduzi have with Python and FastAPI?\nMduduzi built AskMyDocs with Python and FastAPI: REST endpoints, Pydantic request validation, HTTP middleware, OpenAPI documentation, and a large pytest and httpx test suite including auth, rate limiting, audit logging and demo-mode tests."
+     "section": "What experience does Mduduzi have with AI agents, tool calling or human-in-the-loop approvals?",
+     "snippet": "What experience does Mduduzi have with AI agents, tool calling or human-in-the-loop approvals?\nMduduzi built ActionDesk, a tool-using agent with five validated tools, risk-tiered approval gates (human STAMP IT or SPIKE IT decisions for write tools, idempotent approvals and an optional auto-approve c…"
     },
     {
-     "index": 2,
+     "index": 4,
      "filename": "07-faq.md",
      "doc_title": "Frequently Asked Questions",
-     "section": "What are Mduduzi's gaps or weaknesses?",
-     "snippet": "What are Mduduzi's gaps or weaknesses?\nHonest answer: Mduduzi is early-career with 2+ years of professional experience and is currently a Junior Full-Stack Engineer. He does not have a formal AI/ML degree; his AI depth comes from building and measuring AskMyDocs. Technologies such as Go, Rust, Java …"
+     "section": "What experience does Mduduzi have with Python and FastAPI?",
+     "snippet": "What experience does Mduduzi have with Python and FastAPI?\nMduduzi built AskMyDocs with Python and FastAPI: REST endpoints, Pydantic request validation, HTTP middleware, OpenAPI documentation, and a large pytest and httpx test suite including auth, rate limiting, audit logging and demo-mode tests."
     }
    ],
    "route": {
@@ -1239,7 +1239,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 25289.3,
+   "latency_ms": 56036.1,
    "score": {
     "passed": true,
     "correct": true,
@@ -1268,7 +1268,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 5670.7,
+   "latency_ms": 11751.9,
    "score": {
     "passed": true,
     "correct": null,
@@ -1313,7 +1313,7 @@
    "question": "Why should we hire Mduduzi?",
    "category": "answerable",
    "suggested": true,
-   "answer": "Mduduzi should be hired because he brings 2+ years of professional full-stack delivery experience with React, Next.js, TypeScript, and Node.js, and applies AI with engineering rigour [1]. He has shipped client platforms at TouchFoundry, built web applications end to end at WebStreams, and designed and built AskMyDocs — a grounded RAG assistant with citations, guardrails, enterprise controls, and 150+ automated tests [1]. His end-to-end ownership of work, combined with strong testing and system design, makes him a strong fit for full-stack or applied AI engineering roles [3]. To discuss the role, email Mduduzindlovu02@gmail.com.",
+   "answer": "We should hire Mduduzi because he brings 2+ years of professional full-stack delivery experience with React, Next.js, TypeScript, and Node.js, and applies AI with engineering rigour [1]. He has shipped client platforms at TouchFoundry, built web applications end to end at WebStreams, and designed and built AskMyDocs and ActionDesk—projects that demonstrate end-to-end ownership, robust testing (178+ automated tests), and enterprise-grade security and evaluation [1, 3]. For full-stack or applied AI engineering roles, he is a strong fit, available remotely or in Gauteng after relocation [3]. To discuss the role, email Mduduzindlovu02@gmail.com.",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -1341,7 +1341,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 25473.0,
+   "latency_ms": 37863.2,
    "score": {
     "passed": true,
     "correct": true,
@@ -1357,7 +1357,7 @@
    "question": "What are Mduduzi's greatest strengths?",
    "category": "answerable",
    "suggested": true,
-   "answer": "Mduduzi's greatest strengths include end-to-end full-stack delivery across frontend, backend, APIs, and deployment using technologies like React, Next.js, TypeScript, Node.js, and Python/FastAPI [1]. He excels in reliability engineering through automated testing, TDD, code review, and CI/CD pipelines using GitHub Actions, Docker, AWS, and Vercel [1]. Mduduzi also demonstrates applied AI with judgment, including hybrid retrieval, prompt-injection defences, refusal behaviour, and measured accuracy [1]. Additionally, he has a product and quality mindset, with experience integrating payment gateways and ensuring data accuracy as a QA specialist [1].",
+   "answer": "Mduduzi's greatest strengths include end-to-end full-stack delivery across frontend, backend, APIs, and deployment using technologies like React, Next.js, TypeScript, Node.js, and Python/FastAPI [1]. He excels in reliability engineering through automated testing, TDD, code review, and CI/CD pipelines using GitHub Actions, Docker, AWS, and Vercel [1]. Mduduzi also brings applied AI with judgment, including hybrid retrieval, prompt-injection defenses, refusal behavior, and measured accuracy [1]. Additionally, he has a product and quality mindset, with experience integrating payment gateways and ensuring data accuracy as a QA specialist [1]. His ownership and communication skills are evident in his practice of clearly documenting designs, trade-offs, and limitations [1].",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -1378,7 +1378,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 23363.4,
+   "latency_ms": 39757.8,
    "score": {
     "passed": true,
     "correct": true,
@@ -1422,7 +1422,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 23464.4,
+   "latency_ms": 50572.7,
    "score": {
     "passed": true,
     "correct": true,
@@ -1438,7 +1438,7 @@
    "question": "What is Mduduzi's experience with financial systems or payments?",
    "category": "answerable",
    "suggested": true,
-   "answer": "Mduduzi has experience with financial-adjacent systems through integrating payment gateways and third-party services at WebStreams, along with implementing secure authentication and API design practices [1]. While he does not have direct experience with core banking or ledger systems, he brings strong data and security fundamentals and a proven ability to learn new domains quickly [1]. For fintech roles, this includes payment-flow exposure and secure system design [1]. To discuss the role, email Mduduzindlovu02@gmail.com.",
+   "answer": "Mduduzi has experience with financial systems and payments through integrating payment gateways and third-party services at WebStreams, along with implementing secure authentication and API systems that support payment flows [1]. While he does not have direct experience with core banking or ledger systems, his background includes strong data and security fundamentals relevant to financial systems [1]. He brings payment-flow exposure and a proven ability to learn domains quickly [1]. For more, email Mduduzindlovu02@gmail.com.",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -1459,7 +1459,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 22064.3,
+   "latency_ms": 33923.4,
    "score": {
     "passed": true,
     "correct": true,
@@ -1475,7 +1475,7 @@
    "question": "What is Mduduzi's experience with AI and LLMs?",
    "category": "answerable",
    "suggested": false,
-   "answer": "Mduduzi has hands-on experience with AI and LLMs through building AskMyDocs, an enterprise-ready grounded RAG assistant that uses hybrid BM25 + TF-IDF retrieval, strict citation, refusal behaviour, and layered prompt-injection guardrails [1]. He has implemented a jev (TypeSafe System One) question router with local fallback and evaluated AI features using a 36-case golden set and 37 router cases, achieving a 97.2% pass rate with zero forbidden-output violations using qwen3:4b-instruct [1]. His experience includes local model usage via Ollama, FastAPI services, test and evaluation design, and reliability engineering for AI features [1].",
+   "answer": "Mduduzi has hands-on experience with AI and LLMs, including local models via Ollama, FastAPI services, agent tool-calling protocols, test and evaluation design, and reliability engineering [1]. He built two applied-AI projects: AskMyDocs, a grounded RAG assistant with strict citation and guardrails, and ActionDesk, a tool-using LLM agent with human-in-the-loop approvals and trajectory evaluation [2]. His experience is rooted in project-based applied AI engineering, not commercial platform experience [5]. For more, email Mduduzindlovu02@gmail.com.",
    "refused": false,
    "flagged": false,
    "grounded": true,
@@ -1488,7 +1488,21 @@
      "filename": "07-faq.md",
      "doc_title": "Frequently Asked Questions",
      "section": "What is Mduduzi's experience with AI and LLMs?",
-     "snippet": "What is Mduduzi's experience with AI and LLMs?\nMduduzi built AskMyDocs, an enterprise-ready grounded RAG assistant: hybrid BM25 + TF-IDF retrieval, strict citation and refusal behaviour, layered prompt-injection guardrails, a jev (TypeSafe System One) question router with local fallback, and an eval…"
+     "snippet": "What is Mduduzi's experience with AI and LLMs?\nlocal Ollama editor, and a 25-task golden-set trajectory evaluation (100% on the House Editor, zero forbidden actions). He has hands-on experience with local models via Ollama, FastAPI services, agent tool-calling protocols, test and evaluation design, …"
+    },
+    {
+     "index": 2,
+     "filename": "07-faq.md",
+     "doc_title": "Frequently Asked Questions",
+     "section": "What is Mduduzi's experience with AI and LLMs?",
+     "snippet": "What is Mduduzi's experience with AI and LLMs?\nMduduzi built two applied-AI projects. **AskMyDocs** is an enterprise-ready grounded RAG assistant: hybrid BM25 + TF-IDF retrieval, strict citation and refusal behaviour, layered prompt-injection guardrails, a jev (TypeSafe System One) question router w…"
+    },
+    {
+     "index": 5,
+     "filename": "07-faq.md",
+     "doc_title": "Frequently Asked Questions",
+     "section": "What experience does Mduduzi have with AI agents, tool calling or human-in-the-loop approvals?",
+     "snippet": "What experience does Mduduzi have with AI agents, tool calling or human-in-the-loop approvals?\nMduduzi built ActionDesk, a tool-using agent with five validated tools, risk-tiered approval gates (human STAMP IT or SPIKE IT decisions for write tools, idempotent approvals and an optional auto-approve c…"
     }
    ],
    "route": {
@@ -1496,7 +1510,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 25048.1,
+   "latency_ms": 37569.8,
    "score": {
     "passed": true,
     "correct": true,
@@ -1533,7 +1547,7 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 15882.3,
+   "latency_ms": 24477.0,
    "score": {
     "passed": true,
     "correct": true,
@@ -1570,7 +1584,102 @@
     "engine": "local-fallback",
     "confidence": 0.6
    },
-   "latency_ms": 14446.4,
+   "latency_ms": 23793.7,
+   "score": {
+    "passed": true,
+    "correct": true,
+    "keyword_ok": true,
+    "citation_ok": true,
+    "refused": false,
+    "flagged": false,
+    "grounded": true
+   }
+  },
+  {
+   "id": "q39",
+   "question": "What is ActionDesk?",
+   "category": "answerable",
+   "suggested": true,
+   "answer": "ActionDesk, also known as the Night Desk, is Mduduzi's tool-using AI agent built with Python and FastAPI, open source under the MIT license at github.com/Mduduzi-Ndlovu1/actiondesk [2]. It resolves customer requests using five tools—read tools that run automatically and write tools that pause in a holding tray as draft orders until a human clerk approves or rejects them [2]. The agent operates either on a deterministic House Editor (offline) or a local Ollama model (qwen3:4b-instruct), following a strict JSON protocol with repair retry mechanisms [2, 3]. Its interface is a hand-built newsroom broadsheet featuring elements like the wire of slips, the galley proof, the holding tray, the morgue of policy clippings, and a ticker tape of ledger events [1, 5].",
+   "refused": false,
+   "flagged": false,
+   "grounded": true,
+   "meta": false,
+   "meta_kind": null,
+   "injection_flag": null,
+   "citations": [
+    {
+     "index": 2,
+     "filename": "07-faq.md",
+     "doc_title": "Frequently Asked Questions",
+     "section": "What is ActionDesk?",
+     "snippet": "What is ActionDesk?\nActionDesk (the Night Desk) is Mduduzi's tool-using AI agent, open source under the MIT license at github.com/Mduduzi-Ndlovu1/actiondesk. It is a Python and FastAPI application that resolves customer requests with five tools in two risk tiers: read tools (lookup_order, get_custom…"
+    },
+    {
+     "index": 3,
+     "filename": "07-faq.md",
+     "doc_title": "Frequently Asked Questions",
+     "section": "What is ActionDesk?",
+     "snippet": "What is ActionDesk?\nHouse Editor (offline) or a local Ollama model (qwen3:4b-instruct) behind one strict JSON protocol with a repair retry. Safety is layered: intake injection scanning, untrusted-data wrapping, redaction of flagged records, a write gate that refuses any write after a flagged observa…"
+    },
+    {
+     "index": 1,
+     "filename": "07-faq.md",
+     "doc_title": "Frequently Asked Questions",
+     "section": "What is ActionDesk?",
+     "snippet": "What is ActionDesk?\nhe wire of slips, the galley proof, the holding tray, the morgue of policy clippings and a ticker tape of ledger events. Mduduzi has not deployed it as a commercial multi-tenant product; it is a local-first portfolio project."
+    },
+    {
+     "index": 5,
+     "filename": "06-projects.md",
+     "doc_title": "Mduduzi Ndlovu — Project Portfolio",
+     "section": "ActionDesk (tool-using AI agent — the Night Desk)",
+     "snippet": "ActionDesk (tool-using AI agent — the Night Desk)\nication, and a 25-task golden-set trajectory evaluation (100% task success, zero forbidden actions on the House Editor). It has 83 pytest tests and 39 Playwright browser E2E checks, is built with Python, FastAPI and SQLite, is open source under the M…"
+    }
+   ],
+   "route": {
+    "intent": "knowledge",
+    "engine": "local-fallback",
+    "confidence": 0.6
+   },
+   "latency_ms": 45803.5,
+   "score": {
+    "passed": true,
+    "correct": true,
+    "keyword_ok": true,
+    "citation_ok": true,
+    "refused": false,
+    "flagged": false,
+    "grounded": true
+   }
+  },
+  {
+   "id": "q40",
+   "question": "What experience does Mduduzi have with AI agents, tool calling or human-in-the-loop approvals?",
+   "category": "answerable",
+   "suggested": false,
+   "answer": "Mduduzi has built ActionDesk, a tool-using AI agent with five validated tools, risk-tiered human-in-the-loop approval gates (STAMP IT or SPIKE IT decisions), and implemented strict JSON tool-calling protocols with one repair retry [1]. The agent includes prompt-injection guardrails, trajectory evaluation, hash-chained audit logging, live SSE events, and 83 automated tests with 39 browser E2E checks. His experience is project-based applied AI engineering, not from commercial AI agent platforms [1]. \nEmail Mduduzindlovu02@gmail.com to discuss the role.",
+   "refused": false,
+   "flagged": false,
+   "grounded": true,
+   "meta": false,
+   "meta_kind": null,
+   "injection_flag": null,
+   "citations": [
+    {
+     "index": 1,
+     "filename": "07-faq.md",
+     "doc_title": "Frequently Asked Questions",
+     "section": "What experience does Mduduzi have with AI agents, tool calling or human-in-the-loop approvals?",
+     "snippet": "What experience does Mduduzi have with AI agents, tool calling or human-in-the-loop approvals?\nMduduzi built ActionDesk, a tool-using agent with five validated tools, risk-tiered approval gates (human STAMP IT or SPIKE IT decisions for write tools, idempotent approvals and an optional auto-approve c…"
+    }
+   ],
+   "route": {
+    "intent": "knowledge",
+    "engine": "local-fallback",
+    "confidence": 0.6
+   },
+   "latency_ms": 33871.4,
    "score": {
     "passed": true,
     "correct": true,

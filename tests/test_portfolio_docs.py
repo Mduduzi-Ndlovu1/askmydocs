@@ -59,7 +59,8 @@ def test_corpus_covers_key_recruiter_facts():
     for expected in (
         "touchfoundry", "rhodes university", "durban", "gauteng", "remote",
         "one month", "south african citizen",
-        "askmydocs", "tastemap", "gradient", "responsible gaming", "fastapi", "typesafe",
+        "askmydocs", "actiondesk", "tastemap", "gradient", "responsible gaming", "fastapi", "typesafe",
+        "approval", "hash-chained", "trajectory",
         "35/36", "97.2%", "37/37", "62", "shared on request",
     ):
         assert expected in combined, f"portfolio corpus is missing key fact: {expected}"

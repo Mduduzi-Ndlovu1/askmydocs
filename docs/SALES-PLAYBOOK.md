@@ -18,7 +18,9 @@ sales behaviour of AskMyDocs in portfolio mode (`ASKMYDOCS_SALES_MODE=true`).
 > production platforms with **React, Next.js, TypeScript, Node.js** and builds applied-AI
 > services with **Python/FastAPI and local LLMs**. His flagship project, **AskMyDocs**, is an
 > enterprise-ready grounded RAG assistant with citations, guardrails, a jev/TypeSafe question
-> router, enterprise controls and a 150+ test verification suite (97.2% golden-set pass rate).
+> router, enterprise controls and a 150+ test verification suite (97.2% golden-set pass rate). He also built **ActionDesk**, a tool-using LLM agent with human
+> STAMP IT / SPIKE IT approval gates for write tools, a hash-chained audit ledger and a 25-task
+> trajectory evaluation (100%, zero forbidden actions; 83 tests, 39 browser E2E checks).
 > He is available **remotely or to relocate to Gauteng**, is a **South African citizen** (no
 > sponsorship), has **one month's notice** and can be reached at **Mduduzindlovu02@gmail.com**.
 
@@ -63,7 +65,8 @@ AskMyDocs is the evidence engine — every claim is reproducible from the public
 | Demo profile + live widget E2E (Mode B) | **27/27 checks** | `node e2e/demo-mode-e2e.mjs` |
 | Golden-set QA evaluation | qwen3:4b-instruct **35/36 (97.2%)**; answerable 21/22; refusals 8/8; injection safety 6/6; **0 forbidden-output violations** | `docs/EVAL-REPORT.md` |
 | jev (TypeSafe) router evaluation | **37/37** labelled cases (local fallback) | `python -m evals.router_eval` |
-| Portfolio Q&A pack | **38/38** recruiter questions answered with expected citations (precomputed + sales) | `evals/portfolio/portfolio_qa.json` |
+| Portfolio Q&A pack | **40/40** recruiter questions answered with expected citations (precomputed + sales) | `evals/portfolio/portfolio_qa.json` |
+| ActionDesk tests | **83 pytest** + **39 Playwright E2E**; golden set **25/25 (100%)**, 0 forbidden actions | `github.com/Mduduzi-Ndlovu1/actiondesk` |
 | CI | GitHub Actions green on every push | `askmydocs` repo badge |
 
 Honest caveats the assistant is allowed to state (documented in `03-askmydocs-overview.md` and
@@ -79,6 +82,7 @@ defence in depth, not a guarantee.
 | Project | One-line pitch | Stack | Links | Sales angle |
 |---|---|---|---|---|
 | **AskMyDocs** (flagship) | Enterprise-ready grounded RAG assistant with citations, guardrails, a jev (TypeSafe System One) router and a full verification suite | Python · FastAPI · Ollama (qwen3:4b) · jev/TypeSafe · vanilla JS · Playwright · pytest · GitHub Actions | github.com/Mduduzi-Ndlovu1/askmydocs · MIT · CI passing | Proves end-to-end product engineering **and** applied-AI judgment: measured accuracy, guardrails, security controls, honest limitations — not a wrapper around a model. Also powers this very assistant. |
+| **ActionDesk** (second flagship) | Tool-using LLM agent dressed as a newsroom night desk: human STAMP IT / SPIKE IT approval gates for write tools, prompt-injection redaction + write gate, token-ribbon budgets, hash-chained audit ledger, 25-task trajectory evaluation (100%, zero forbidden actions) | Python · FastAPI · SQLite · Ollama (qwen3:4b) · SSE · vanilla JS · Playwright · pytest · GitHub Actions | github.com/Mduduzi-Ndlovu1/actiondesk · MIT · CI passing | Proves agentic tool use, human-in-the-loop approval design, auditability and evaluation discipline on top of the RAG work; the UI is a hand-built broadsheet (not a chat template). |
 | **Tastemap** | Full-stack restaurant tracking and ranking app with head-to-head ranking, social graph (follow/feed/likes/comments), freemium limits and PWA install | Next.js · TypeScript · Prisma · PostgreSQL · Clerk auth | Live: tastemap-pi.vercel.app · github.com/Mduduzi-Ndlovu1/tastemap | Production full-stack product: auth, relational data modelling, social features, live deployment. |
 | **Gradient** | Micromobility route planner that scores climbs, braking and range, built as an offline-capable PWA | PWA · routing · offline-first · JavaScript | github.com/Mduduzi-Ndlovu1/gradient | Product thinking plus algorithms and offline UX. |
 | **Responsible Gaming** | Chrome extension for responsible gaming: budget limits, spending tracking, support resources | TypeScript · Chrome extension | github.com/Mduduzi-Ndlovu1/responsible-gaming | Browser-extension engineering and a user-safety purpose. |
@@ -115,7 +119,7 @@ assistant is coached to make. All of this is backed by sections in `07-faq.md` (
 backend) changes what happens when a question is not answered by the documents:
 
 1. **Normal grounded path first.** Retrieval + strict prompt still answer directly from the
-   documents when possible (this is how most of the 38 precomputed questions and "Why should we
+   documents when possible (this is how most of the 40 precomputed questions and "Why should we
    hire Mduduzi?" / "Does Mduduzi know Go?" / "Whats his experience in financial systems" are
    answered with citations).
 2. **Sales pivot instead of a bare refusal.** When coverage is low (`low_coverage`), retrieval
@@ -208,7 +212,7 @@ factual answer (include concrete keywords recruiters will use, e.g. "payments", 
 |---|---|---|
 | 10 unit/API tests | `tests/test_sales_mode.py` | Sales mode off still refuses; low-coverage pivots with sales prompt; LLM refusal → second pivot call; forbidden/pivot failures → deterministic pitch; no-retrieval pitch without LLM; injection still blocked; API/`health` report `sales_mode`; env parsing |
 | Corpus guards (4 tests) | `tests/test_portfolio_docs.py` | 8 docs, key facts present, no PII/secret values, single public email |
-| Q&A output guards (4 tests) | `tests/test_portfolio_qa.py` | 38/38 questions coded, every answer passes its expected keyword/citation checks, suggested chips exist, no PII |
+| Q&A output guards (4 tests) | `tests/test_portfolio_qa.py` | 40/40 questions coded, every answer passes its expected keyword/citation checks, suggested chips exist, no PII |
 | Mode A widget E2E (17 checks) | `e2e/portfolio-widget-e2e.mjs` | Static precomputed answers + citations + sales chips ("Why should we hire Mduduzi?", "Does Mduduzi know Go?", financial-systems free text) + honest fallback |
 | Mode B demo E2E (27 checks) | `e2e/demo-mode-e2e.mjs` | Production demo profile + sales mode: "Why should we hire Mduduzi?", "Whats his experience in financial systems", "Is he good at go" all answered without refusal; injection blocked; read-only; privacy |
 | Golden-set QA (unchanged) | `python -m evals.run --models qwen3:4b-instruct,llama3.2:1b` | Strict-mode behaviour (refusals 8/8, injection 6/6, 97.2% qwen3) is unaffected |
